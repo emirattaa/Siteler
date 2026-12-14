@@ -3,1483 +3,663 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Metallica | Raşit & Ata</title>
+<title>Metallica</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#0a0a0c;
-  --ink-soft:#141418;
-  --paper:#e7e2d6;
-  --paper-deep:#d8d1c0;
-  --blood:#d4190c;
-  --blood-glow:rgba(212,25,12,.35);
-  --volt:#eab308;
-  --muted-dark:#9e9a90;
-  --muted-light:#57534a;
-  --ease-stage:cubic-bezier(.22,1,.36,1);
-  --ease-slam:cubic-bezier(.16,1.35,.3,1);
+  --ink:#0d0d0d;
+  --paper:#e6e2d8;
+  --blood:#d1160c;
+  --ease:cubic-bezier(.22,1,.36,1);
 }
-
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{
   height:100%;
   overflow:hidden;
   background:var(--ink);
   font-family:'Special Elite','Courier New',monospace;
-  user-select:none;
 }
-
-/* Analog zine grain overlay */
 body::after{
   content:'';
   position:fixed;
   inset:0;
   pointer-events:none;
-  z-index:80;
-  opacity:.14;
+  z-index:50;
+  opacity:.15;
   mix-blend-mode:multiply;
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>");
 }
-
-/* Ambient stage embers canvas */
-#embers{
-  position:fixed;
-  inset:0;
-  width:100%;
-  height:100%;
-  pointer-events:none;
-  z-index:1;
-  opacity:.55;
-}
-
-/* Deck & 3D Perspective Stage */
-#deck{
-  position:relative;
-  width:100%;
-  height:100%;
-  perspective:1600px;
-  overflow:hidden;
-}
-
+#deck{position:relative;width:100%;height:100%;overflow:hidden}
 .slide{
   position:absolute;
   inset:0;
-  padding:7.5vh 6vw 12vh;
+  display:none;
+  padding:8vh 6vw 12vh;
   overflow:hidden;
-  gap:4.5vw;
+  gap:5vw;
   align-items:center;
-  opacity:0;
-  visibility:hidden;
-  pointer-events:none;
-  transform:translate3d(0,0,0);
-  will-change:transform,opacity,clip-path;
-  z-index:2;
 }
-
-.slide.on{
-  display:grid;
-  grid-template-columns:1fr;
-  opacity:1;
-  visibility:visible;
-  pointer-events:auto;
-  z-index:5;
-}
-.slide.has.on{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)}
-.slide.has.r .art-wrap{order:2}
+.slide.on{display:grid;grid-template-columns:1fr;z-index:3}
+.slide.has.on{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+.slide.has.r .art{order:2}
 .slide.c.on{display:flex;align-items:center;justify-content:center}
 
-/* Directional Cinematic Transitions */
-.slide.anim-in-next{
-  display:grid;
-  visibility:visible;
-  z-index:6;
-  animation:enterNext .62s var(--ease-stage) forwards;
-}
-.slide.c.anim-in-next{display:flex}
+/* Yönlü Slayt Geçişleri */
+.slide.in-next{animation:inNext .48s var(--ease) both}
+.slide.in-prev{animation:inPrev .48s var(--ease) both}
+.slide.out-next{display:grid;z-index:2;animation:outNext .42s var(--ease) both}
+.slide.out-prev{display:grid;z-index:2;animation:outPrev .42s var(--ease) both}
+.slide.c.out-next,.slide.c.out-prev{display:flex}
 
-.slide.anim-in-prev{
-  display:grid;
-  visibility:visible;
-  z-index:6;
-  animation:enterPrev .62s var(--ease-stage) forwards;
+@keyframes inNext{
+  0%{opacity:0;transform:translateX(6%)}
+  100%{opacity:1;transform:translateX(0)}
 }
-.slide.c.anim-in-prev{display:flex}
-
-.slide.anim-out-next{
-  display:grid;
-  visibility:visible;
-  z-index:4;
-  animation:exitNext .55s var(--ease-stage) forwards;
+@keyframes inPrev{
+  0%{opacity:0;transform:translateX(-6%)}
+  100%{opacity:1;transform:translateX(0)}
 }
-.slide.c.anim-out-next{display:flex}
-
-.slide.anim-out-prev{
-  display:grid;
-  visibility:visible;
-  z-index:4;
-  animation:exitPrev .55s var(--ease-stage) forwards;
+@keyframes outNext{
+  0%{opacity:1;transform:translateX(0)}
+  100%{opacity:0;transform:translateX(-5%)}
 }
-.slide.c.anim-out-prev{display:flex}
-
-@keyframes enterNext{
-  0%{opacity:0;transform:translate3d(7%,0,-60px) scale(.97);clip-path:inset(0 0 0 12%)}
-  100%{opacity:1;transform:translate3d(0,0,0) scale(1);clip-path:inset(0 0 0 0)}
-}
-@keyframes enterPrev{
-  0%{opacity:0;transform:translate3d(-7%,0,-60px) scale(.97);clip-path:inset(0 12% 0 0)}
-  100%{opacity:1;transform:translate3d(0,0,0) scale(1);clip-path:inset(0 0 0 0)}
-}
-@keyframes exitNext{
-  0%{opacity:1;transform:translate3d(0,0,0) scale(1)}
-  100%{opacity:0;transform:translate3d(-6%,0,-90px) scale(.95)}
-}
-@keyframes exitPrev{
-  0%{opacity:1;transform:translate3d(0,0,0) scale(1)}
-  100%{opacity:0;transform:translate3d(6%,0,-90px) scale(.95)}
+@keyframes outPrev{
+  0%{opacity:1;transform:translateX(0)}
+  100%{opacity:0;transform:translateX(5%)}
 }
 
-/* Staggered Content Reveal inside Active Slide */
-.slide.on .yr{animation:riseIn .48s var(--ease-stage) .06s both}
-.slide.on h2{animation:riseIn .52s var(--ease-stage) .14s both}
-.slide.on p:nth-of-type(1){animation:riseIn .52s var(--ease-stage) .22s both}
-.slide.on p:nth-of-type(2){animation:riseIn .52s var(--ease-stage) .29s both}
-.slide.on p:nth-of-type(3){animation:riseIn .52s var(--ease-stage) .36s both}
-.slide.on blockquote{animation:riseIn .54s var(--ease-stage) .42s both}
-.slide.on .art-wrap{animation:artSlam .62s var(--ease-slam) .16s both}
+.slide.on .yr{animation:fadeUp .4s var(--ease) .05s both}
+.slide.on h2{animation:fadeUp .44s var(--ease) .11s both}
+.slide.on p{animation:fadeUp .44s var(--ease) .17s both}
+.slide.on blockquote{animation:fadeUp .46s var(--ease) .23s both}
+.slide.on .art{animation:artIn .5s cubic-bezier(.18,1.3,.32,1) .12s both}
 
-@keyframes riseIn{
-  0%{opacity:0;transform:translateY(18px)}
+@keyframes fadeUp{
+  0%{opacity:0;transform:translateY(14px)}
   100%{opacity:1;transform:translateY(0)}
 }
-@keyframes artSlam{
-  0%{opacity:0;transform:scale(.9) rotate(-4deg)}
+@keyframes artIn{
+  0%{opacity:0;transform:scale(.92) rotate(-3.5deg)}
   100%{opacity:1;transform:scale(1) rotate(-1.5deg)}
 }
 
-/* Themes */
-.dark{
-  background:radial-gradient(circle at 25% 20%,#17171c 0%,var(--ink) 72%);
-  color:var(--paper);
-  --cut:var(--ink);
-  --dot:rgba(255,255,255,.11);
-  --muted:var(--muted-dark);
-}
-.paper{
-  background:radial-gradient(circle at 75% 25%,#f2eee4 0%,var(--paper) 75%);
-  color:var(--ink);
-  --cut:var(--paper);
-  --dot:rgba(0,0,0,.11);
-  --muted:var(--muted-light);
-}
+.dark{background:var(--ink);color:var(--paper);--cut:var(--ink);--dot:#ffffff1f}
+.paper{background:var(--paper);color:var(--ink);--cut:var(--paper);--dot:#0000001f}
+h1,h2,.ghost{font-family:'Anton',Impact,sans-serif;font-weight:400;text-transform:uppercase}
+.logo{font-size:clamp(3.2rem,17vw,16rem);line-height:.9;animation:slam .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes slam{0%{transform:scale(1.5);opacity:0}100%{transform:none;opacity:1}}
+.tape{display:inline-block;margin-top:3vh;padding:.45rem 1.2rem;background:var(--blood);color:#fff;font-size:clamp(1rem,2.4vw,1.7rem);transform:rotate(-2deg)}
+.col{position:relative;z-index:2;max-width:58ch}
+.yr{font-size:clamp(.95rem,1.8vw,1.3rem);color:var(--blood);margin-bottom:1vh}
+h2{font-size:clamp(2.3rem,6.3vw,5.3rem);line-height:.95;margin-bottom:2.3vh}
+p{font-size:clamp(1rem,1.75vw,1.32rem);line-height:1.55;margin-bottom:1.35vh}
+.ghost{position:absolute;right:-2vw;bottom:-5vw;font-size:30vw;line-height:1;color:transparent;-webkit-text-stroke:2px currentColor;opacity:.11;white-space:nowrap;z-index:1;pointer-events:none}
+blockquote{margin-top:2.2vh;padding-left:1rem;border-left:5px solid var(--blood);font-size:clamp(1.05rem,2vw,1.5rem)}
 
-h1,h2,.ghost,.stat-big{
-  font-family:'Anton',Impact,sans-serif;
-  font-weight:400;
-  text-transform:uppercase;
-  letter-spacing:.01em;
-}
-
-/* Hero Cover */
-.hero-box{
-  position:relative;
-  z-index:3;
-  text-align:center;
-  max-width:960px;
-}
-.hero-kicker{
-  font-family:'JetBrains Mono',monospace;
-  font-size:clamp(.75rem,1.4vw,.95rem);
-  letter-spacing:.22em;
-  text-transform:uppercase;
-  color:var(--blood);
-  margin-bottom:1.5vh;
-}
-.logo{
-  font-size:clamp(3.6rem,16vw,14.5rem);
-  line-height:.88;
-  letter-spacing:-.02em;
-  text-shadow:0 12px 40px rgba(0,0,0,.65);
-  animation:slam .55s var(--ease-slam) both;
-}
-@keyframes slam{
-  0%{transform:scale(1.45);opacity:0;letter-spacing:.08em}
-  100%{transform:scale(1);opacity:1;letter-spacing:-.02em}
-}
-.hero-meta{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:14px;
-  flex-wrap:wrap;
-  margin-top:3vh;
-}
-.tape{
-  display:inline-block;
-  padding:.5rem 1.35rem;
-  background:var(--blood);
-  color:#fff;
-  font-size:clamp(1rem,2.2vw,1.5rem);
-  transform:rotate(-2deg);
-  box-shadow:0 8px 24px rgba(0,0,0,.45);
-}
-.tour-pass{
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  padding:.5rem 1rem;
-  border:2px solid rgba(231,226,214,.3);
-  background:rgba(255,255,255,.04);
-  font-family:'JetBrains Mono',monospace;
-  font-size:clamp(.78rem,1.3vw,.95rem);
-  color:var(--paper);
-}
-
-/* Text Column */
-.col{position:relative;z-index:3;max-width:58ch}
-.yr{
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  font-family:'JetBrains Mono',monospace;
-  font-weight:700;
-  font-size:clamp(.82rem,1.45vw,1.05rem);
-  letter-spacing:.08em;
-  text-transform:uppercase;
-  color:var(--blood);
-  margin-bottom:1.2vh;
-}
-.yr::before{
-  content:'';
-  width:18px;
-  height:3px;
-  background:var(--blood);
-}
-h2{
-  font-size:clamp(2.2rem,5.8vw,4.9rem);
-  line-height:.95;
-  margin-bottom:2.2vh;
-}
-p{
-  font-size:clamp(.98rem,1.65vw,1.26rem);
-  line-height:1.58;
-  margin-bottom:1.35vh;
-}
-.ghost{
-  position:absolute;
-  right:-1.5vw;
-  bottom:-4vw;
-  font-size:27vw;
-  line-height:.85;
-  color:transparent;
-  -webkit-text-stroke:2px currentColor;
-  opacity:.09;
-  white-space:nowrap;
-  z-index:1;
-  pointer-events:none;
-}
-blockquote{
-  margin-top:2.2vh;
-  padding:.85rem 1.1rem;
-  border-left:5px solid var(--blood);
-  background:rgba(212,25,12,.08);
-  font-size:clamp(.98rem,1.8vw,1.32rem);
-  line-height:1.45;
-}
-
-/* Framed Poster Artwork Card */
-.art-wrap{
-  position:relative;
-  z-index:3;
-  width:100%;
-  max-width:48vh;
-  margin:auto;
-  transform:rotate(-1.5deg);
-  transition:transform .3s var(--ease-stage);
-}
-.art-wrap:hover{transform:rotate(0deg) scale(1.02)}
 .art{
   position:relative;
+  z-index:2;
   aspect-ratio:1;
   width:100%;
+  max-width:50vh;
+  margin:auto;
   border:3px solid currentColor;
-  padding:6%;
-  background:
-    radial-gradient(circle,var(--dot) 1.5px,transparent 1.8px) 0 0/11px 11px,
-    linear-gradient(145deg,rgba(212,25,12,.08),transparent 60%);
-  box-shadow:10px 12px 0 rgba(0,0,0,.35);
-}
-.paper .art{box-shadow:10px 12px 0 rgba(10,10,12,.18)}
-.art::before{
-  content:'';
-  position:absolute;
-  top:-13px;
-  left:-16px;
-  width:88px;
-  height:24px;
-  background:var(--blood);
-  transform:rotate(-8deg);
-  opacity:.92;
-  z-index:4;
+  padding:6.5%;
+  transform:rotate(-1.5deg);
+  background:radial-gradient(circle,var(--dot) 1.5px,transparent 1.8px) 0 0/11px 11px;
 }
 .art::after{
   content:'';
   position:absolute;
-  bottom:-11px;
-  right:-14px;
-  width:72px;
-  height:20px;
+  top:-12px;
+  left:-18px;
+  width:90px;
+  height:26px;
   background:var(--blood);
-  transform:rotate(-6deg);
-  opacity:.85;
-  z-index:4;
+  transform:rotate(-8deg);
+  opacity:.9;
 }
-.art svg{
-  width:100%;
-  height:100%;
-  fill:currentColor;
-  display:block;
-}
-.art-cap{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-top:10px;
-  padding:5px 8px;
-  border:1px solid currentColor;
-  font-family:'JetBrains Mono',monospace;
-  font-size:.72rem;
-  letter-spacing:.05em;
-  text-transform:uppercase;
-  opacity:.82;
-}
+.art svg{width:100%;height:100%;fill:currentColor;display:block}
+.list p{border-bottom:1px solid #8884;padding:1.05vh 0;margin:0}
 
-/* Roster & Timeline Interactive Grids */
-.roster-grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:2.5vw;
-  margin-top:1.5vh;
-}
-.roster-box{
-  border:2px solid currentColor;
-  padding:1.6rem;
-  background:rgba(128,128,128,.05);
-}
-.roster-box h3{
-  font-family:'Anton',sans-serif;
-  font-size:clamp(1.3rem,2.5vw,1.9rem);
-  color:var(--blood);
-  letter-spacing:.02em;
-  margin-bottom:1vh;
-  text-transform:uppercase;
-}
-.roster-item{
-  display:flex;
-  justify-content:space-between;
-  align-items:baseline;
-  gap:10px;
-  padding:.75rem 0;
-  border-bottom:1px dashed rgba(128,128,128,.4);
-  cursor:pointer;
-  transition:padding-left .15s,color .15s;
-}
-.roster-item:last-child{border-bottom:none}
-.roster-item:hover{padding-left:6px;color:var(--blood)}
-.roster-item span{
-  font-family:'JetBrains Mono',monospace;
-  font-size:.78rem;
-  color:var(--muted);
-}
-
-/* Interactive Discography Timeline */
-.album-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
-  gap:10px;
-  margin-top:1.5vh;
-}
-.album-card{
-  border:2px solid currentColor;
-  padding:11px 13px;
-  background:rgba(128,128,128,.05);
-  cursor:pointer;
-  transition:transform .15s,border-color .15s,background .15s;
-}
-.album-card:hover,.album-card.sel{
-  border-color:var(--blood);
-  background:rgba(212,25,12,.1);
-  transform:translateY(-2px);
-}
-.album-yr{
-  font-family:'JetBrains Mono',monospace;
-  font-size:.75rem;
-  font-weight:700;
-  color:var(--blood);
-}
-.album-title{
-  font-family:'Anton',sans-serif;
-  font-size:1.25rem;
-  letter-spacing:.02em;
-  margin:2px 0;
-}
-.album-meta{
-  font-family:'JetBrains Mono',monospace;
-  font-size:.72rem;
-  color:var(--muted);
-}
-.album-detail-bar{
-  margin-top:14px;
-  padding:12px 16px;
-  border-left:5px solid var(--blood);
-  background:rgba(10,10,12,.08);
-  font-size:.98rem;
-}
-
-/* Setlist Sheet with Live WebAudio Synth Preview */
 .sheet{
   position:relative;
   background:#f4f1e8;
   color:#111;
-  padding:3.5vh 4.5vw;
-  transform:rotate(-1.2deg);
-  box-shadow:0 16px 48px rgba(0,0,0,.65);
-  width:min(640px,92vw);
+  padding:4vh 5vw;
+  transform:rotate(-1.4deg);
+  box-shadow:0 12px 40px #0008;
+  max-width:min(560px,88vw);
   margin:auto;
 }
 .sheet::before{
   content:'';
   position:absolute;
   top:-14px;
-  left:38%;
-  width:120px;
-  height:28px;
-  background:#c9c3a8cc;
+  left:40%;
+  width:110px;
+  height:30px;
+  background:#c9c3a8aa;
   transform:rotate(3deg);
 }
-.sheet-head{
-  display:flex;
-  justify-content:space-between;
-  align-items:baseline;
-  border-bottom:3px solid #111;
-  padding-bottom:.8vh;
-  margin-bottom:1.4vh;
-}
-.sheet h2{font-size:clamp(1.8rem,3.8vw,2.8rem);margin:0;color:#111}
-.sheet-sub{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:#555}
-.setlist-item{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  padding:.65rem .5rem;
-  border-bottom:1px dashed #aaa;
-  cursor:pointer;
-  transition:background .15s;
-}
-.setlist-item:hover{background:rgba(212,25,12,.09)}
-.setlist-item.playing{background:rgba(212,25,12,.16)}
-.set-num{
-  font-family:'JetBrains Mono',monospace;
-  font-weight:700;
-  color:var(--blood);
-  margin-right:10px;
-}
-.set-name{font-size:clamp(1rem,1.9vw,1.3rem);font-weight:700}
-.set-play{
-  font-family:'JetBrains Mono',monospace;
-  font-size:.75rem;
-  padding:4px 10px;
-  border:1.5px solid #111;
-  background:#fff;
-  color:#111;
-  white-space:nowrap;
-}
-.setlist-item.playing .set-play{
-  background:var(--blood);
-  border-color:var(--blood);
-  color:#fff;
-}
+.sheet h2{font-size:clamp(1.8rem,4vw,3rem);margin-bottom:1.2vh;color:#111}
+.sheet ol{padding-left:1.8rem}
+.sheet li{font-size:clamp(1rem,2vw,1.4rem);padding:.45vh 0}
 
-/* Progress Bar & Bottom Navigation */
-#bar{
-  position:fixed;
-  top:0;
-  left:0;
-  height:5px;
-  background:var(--blood);
-  box-shadow:0 0 12px var(--blood-glow);
-  z-index:90;
-  transition:width .35s var(--ease-stage);
-}
+#bar{position:fixed;top:0;left:0;height:5px;background:var(--blood);z-index:60;transition:width .3s}
 #nav{
   position:fixed;
   left:0;
   right:0;
   bottom:0;
-  z-index:90;
+  z-index:60;
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:8px;
-  padding:10px 14px calc(10px + env(safe-area-inset-bottom));
-  background:linear-gradient(transparent,rgba(0,0,0,.92) 48%);
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+  background:linear-gradient(transparent,#000 55%);
 }
-.nav-group{display:flex;align-items:center;gap:8px}
 #nav button{
-  min-width:48px;
-  height:44px;
-  background:#0d0d10;
-  color:#f1f1f1;
-  border:2px solid #383842;
-  font-family:'JetBrains Mono',monospace;
-  font-size:.85rem;
-  font-weight:700;
-  padding:0 12px;
+  min-width:52px;
+  height:48px;
+  background:#000;
+  color:#eee;
+  border:2px solid #444;
+  font:inherit;
+  font-size:1.3rem;
   cursor:pointer;
-  transition:border-color .15s,background .15s;
 }
-#nav button:hover,#nav button:focus-visible{
-  border-color:var(--blood);
-  background:#18181f;
-  outline:none;
-}
-#cnt{
-  cursor:pointer;
-  padding:8px 12px;
-  border:1px solid #333;
-  background:rgba(13,13,16,.9);
-  color:#ddd;
-  font-family:'JetBrains Mono',monospace;
-  font-size:.85rem;
-}
-#cnt:hover{border-color:var(--blood);color:#fff}
-
-/* Speaker Notes Drawer */
+#nav button:active,#nav button:focus-visible{border-color:var(--blood);outline:none}
+#nb{font-size:.9rem!important;padding:0 14px}
+#cnt{color:#aaa;font-size:.95rem}
 #notes{
   position:fixed;
   left:3vw;
   right:3vw;
-  bottom:68px;
-  z-index:95;
-  background:#0c0c0f;
-  color:#f1efe9;
+  bottom:76px;
+  z-index:70;
+  background:#000;
+  color:#eee;
   border:2px solid var(--blood);
-  box-shadow:0 14px 40px rgba(0,0,0,.8);
-  padding:1rem 1.2rem;
+  padding:.9rem 1.1rem;
   display:none;
-  font-size:.98rem;
-  line-height:1.55;
-  max-height:36vh;
+  font-size:1rem;
+  line-height:1.5;
+  max-height:40vh;
   overflow:auto;
 }
-#notes.show{display:block;animation:riseIn .25s var(--ease-stage) both}
-.notes-tag{
-  font-family:'JetBrains Mono',monospace;
-  font-size:.72rem;
-  color:var(--blood);
-  text-transform:uppercase;
-  letter-spacing:.08em;
-  margin-bottom:4px;
-}
+#notes.show{display:block}
 
-/* Slide Grid Overview Modal */
-#grid-modal{
-  position:fixed;
-  inset:0;
-  z-index:100;
-  background:rgba(8,8,10,.95);
-  display:none;
-  flex-direction:column;
-  padding:20px;
-}
-#grid-modal.show{display:flex;animation:riseIn .25s var(--ease-stage) both}
-.grid-top{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  padding-bottom:14px;
-  border-bottom:2px solid #26262e;
-  margin-bottom:16px;
-}
-.grid-top h3{
-  font-family:'Anton',sans-serif;
-  font-size:1.8rem;
-  color:var(--paper);
-  letter-spacing:.02em;
-}
-.grid-cards{
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
-  gap:12px;
-  overflow-y:auto;
-  padding-bottom:24px;
-}
-.g-card{
-  border:2px solid #2b2b34;
-  background:#131318;
-  color:var(--paper);
-  padding:12px;
-  cursor:pointer;
-  text-align:left;
-  transition:border-color .15s,transform .15s;
-}
-.g-card:hover,.g-card.curr{
-  border-color:var(--blood);
-  transform:translateY(-2px);
-}
-.g-num{
-  font-family:'JetBrains Mono',monospace;
-  font-size:.75rem;
-  color:var(--blood);
-  font-weight:700;
-}
-.g-title{
-  font-family:'Anton',sans-serif;
-  font-size:1.2rem;
-  margin-top:4px;
-}
-.g-sub{
-  font-size:.78rem;
-  color:#999;
-  margin-top:3px;
-}
-
-@media (max-width:820px){
-  .slide.on,.slide.has.on,.slide.anim-in-next,.slide.anim-in-prev{
+@media (max-width:760px){
+  .slide.on,.slide.has.on,.slide.in-next,.slide.in-prev{
     display:block;
     overflow-y:auto;
-    padding:6vh 5.5vw 105px;
+    padding:7vh 6vw 100px;
     -webkit-overflow-scrolling:touch;
   }
-  .slide.c.on,.slide.c.anim-in-next,.slide.c.anim-in-prev{display:flex}
-  .art-wrap{max-width:66vw;margin:1.5vh auto 3.5vh}
-  .roster-grid{grid-template-columns:1fr}
-  .ghost{font-size:56vw}
-  h2{font-size:clamp(2rem,10.5vw,3.2rem)}
-  p{font-size:1rem}
+  .slide.c.on,.slide.c.in-next,.slide.c.in-prev{display:flex}
+  .art{max-width:62vw;margin:2vh auto 4vh}
+  .ghost{font-size:62vw}
+  h2{font-size:clamp(2.1rem,11vw,3.4rem)}
+  p{font-size:1.05rem}
 }
-
-@media (prefers-reduced-motion:reduce){
-  *{animation:none!important;transition:none!important}
-  #embers{display:none}
-}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<!-- Multi-Layered Editorial Poster SVG Library -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-
-  <!-- 1. James Hetfield: White Explorer + Mic Stand + Lightning -->
-  <symbol id="art-hetfield" viewBox="0 0 240 240">
-    <circle cx="120" cy="120" r="96" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 6" opacity=".45"/>
-    <path d="M55 188 L112 122 L126 105 L146 118 L175 144 L145 162 L152 196 L104 176 L72 204 Z" />
-    <rect x="128" y="34" width="9" height="86" transform="rotate(38 132 77)"/>
-    <polygon points="172,22 192,38 178,52 162,38" fill="var(--blood)"/>
-    <line x1="56" y1="30" x2="56" y2="215" stroke="currentColor" stroke-width="5"/>
-    <rect x="44" y="24" width="24" height="14" rx="4" fill="var(--blood)"/>
-    <path d="M38 215 H74" stroke="currentColor" stroke-width="6"/>
-    <g stroke="var(--cut)" stroke-width="2.2">
-      <line x1="92" y1="168" x2="176" y2="42"/>
-      <line x1="97" y1="172" x2="181" y2="46"/>
+  <!-- James Hetfield: Explorer Gitar & Mikrofon -->
+  <symbol id="v" viewBox="0 0 200 200">
+    <path d="M52 162 L104 102 L116 88 L134 99 L158 122 L132 138 L138 168 L96 150 L68 176 Z"/>
+    <rect x="116" y="28" width="8" height="76" transform="rotate(38 120 66)"/>
+    <polygon points="154,18 172,32 160,44 146,32" fill="var(--blood)"/>
+    <line x1="42" y1="24" x2="42" y2="184" stroke="currentColor" stroke-width="5"/>
+    <rect x="31" y="18" width="22" height="13" rx="3" fill="var(--blood)"/>
+    <line x1="26" y1="184" x2="58" y2="184" stroke="currentColor" stroke-width="6"/>
+    <g stroke="var(--cut)" stroke-width="2">
+      <line x1="84" y1="144" x2="158" y2="34"/>
+      <line x1="89" y1="147" x2="163" y2="37"/>
     </g>
   </symbol>
 
-  <!-- 2. Lars Ulrich: Double-Bass Drum Kit & Crossed Sticks -->
-  <symbol id="art-lars" viewBox="0 0 240 240">
-    <ellipse cx="52" cy="74" rx="34" ry="8" fill="var(--blood)" transform="rotate(-14 52 74)"/>
-    <line x1="52" y1="74" x2="52" y2="195" stroke="currentColor" stroke-width="4"/>
-    <ellipse cx="188" cy="74" rx="34" ry="8" fill="var(--blood)" transform="rotate(14 188 74)"/>
-    <line x1="188" y1="74" x2="188" y2="195" stroke="currentColor" stroke-width="4"/>
-    <circle cx="84" cy="156" r="40"/>
-    <circle cx="84" cy="156" r="31" fill="var(--cut)"/>
-    <circle cx="84" cy="156" r="14" fill="var(--blood)"/>
-    <circle cx="156" cy="156" r="40"/>
-    <circle cx="156" cy="156" r="31" fill="var(--cut)"/>
-    <circle cx="156" cy="156" r="14" fill="var(--blood)"/>
-    <rect x="92" y="92" width="56" height="24" rx="4"/>
+  <!-- Lars Ulrich: Çift Kick Davul Seti -->
+  <symbol id="drum" viewBox="0 0 200 200">
+    <ellipse cx="42" cy="62" rx="28" ry="7" fill="var(--blood)" transform="rotate(-14 42 62)"/>
+    <line x1="42" y1="62" x2="42" y2="165" stroke="currentColor" stroke-width="4"/>
+    <ellipse cx="158" cy="62" rx="28" ry="7" fill="var(--blood)" transform="rotate(14 158 62)"/>
+    <line x1="158" y1="62" x2="158" y2="165" stroke="currentColor" stroke-width="4"/>
+    <circle cx="70" cy="132" r="34"/>
+    <circle cx="70" cy="132" r="25" fill="var(--cut)"/>
+    <circle cx="70" cy="132" r="11" fill="var(--blood)"/>
+    <circle cx="130" cy="132" r="34"/>
+    <circle cx="130" cy="132" r="25" fill="var(--cut)"/>
+    <circle cx="130" cy="132" r="11" fill="var(--blood)"/>
+    <rect x="76" y="76" width="48" height="20" rx="3"/>
     <g stroke="currentColor" stroke-width="7" stroke-linecap="round">
-      <line x1="66" y1="24" x2="152" y2="84"/>
-      <line x1="174" y1="24" x2="88" y2="84"/>
+      <line x1="54" y1="18" x2="126" y2="70"/>
+      <line x1="146" y1="18" x2="74" y2="70"/>
     </g>
   </symbol>
 
-  <!-- 3. Kirk Hammett: ESP Solo Guitar + CryBaby Wah Pedal -->
-  <symbol id="art-kirk" viewBox="0 0 240 240">
-    <path d="M95 110 C62 110 48 145 58 175 C66 198 102 204 122 184 C136 170 132 142 118 126 L124 106 Z"/>
-    <rect x="104" y="22" width="8" height="96" transform="rotate(12 108 70)"/>
-    <polygon points="112,8 130,14 124,32 108,26" fill="var(--blood)"/>
-    <!-- Wah Pedal -->
-    <rect x="148" y="118" width="52" height="86" rx="6" fill="none" stroke="currentColor" stroke-width="5"/>
-    <rect x="156" y="128" width="36" height="52" rx="3" fill="var(--blood)"/>
-    <text x="174" y="159" text-anchor="middle" font-family="Anton" font-size="15" fill="#fff">WAH</text>
-    <path d="M122 175 Q140 212 168 204" fill="none" stroke="currentColor" stroke-width="4"/>
+  <!-- Kirk Hammett: Solo Gitar & Wah Pedalı -->
+  <symbol id="gtr" viewBox="0 0 200 200">
+    <path d="M80 92 C52 92 40 122 48 148 C55 168 86 173 102 156 C114 144 111 120 99 106 L104 88 Z"/>
+    <rect x="88" y="18" width="7" height="80" transform="rotate(12 91 58)"/>
+    <polygon points="94,6 110,12 105,27 91,22" fill="var(--blood)"/>
+    <rect x="124" y="100" width="44" height="72" rx="5" fill="none" stroke="currentColor" stroke-width="4"/>
+    <rect x="131" y="108" width="30" height="44" rx="2" fill="var(--blood)"/>
+    <text x="146" y="135" text-anchor="middle" font-family="Anton" font-size="13" fill="#fff">WAH</text>
+    <path d="M102 148 Q118 180 142 172" fill="none" stroke="currentColor" stroke-width="4"/>
   </symbol>
 
-  <!-- 4. Robert Trujillo: 5-String Bass & Soundwaves -->
-  <symbol id="art-trujillo" viewBox="0 0 240 240">
-    <circle cx="120" cy="120" r="95" fill="none" stroke="var(--blood)" stroke-width="3" stroke-dasharray="12 8"/>
-    <path d="M78 142 C56 148 52 182 76 198 C98 212 138 206 154 184 C168 164 156 138 134 136 L124 114 L92 114 Z"/>
-    <rect x="103" y="18" width="10" height="102"/>
-    <rect x="96" y="8" width="24" height="24" rx="4" fill="var(--blood)"/>
+  <!-- Robert Trujillo: Bas Gitar -->
+  <symbol id="bass" viewBox="0 0 200 200">
+    <ellipse cx="100" cy="160" rx="44" ry="30"/>
+    <ellipse cx="100" cy="126" rx="30" ry="25"/>
+    <rect x="95" y="14" width="10" height="128"/>
+    <rect x="88" y="4" width="24" height="22" rx="3" fill="var(--blood)"/>
     <g stroke="var(--cut)" stroke-width="2">
-      <line x1="105" y1="32" x2="105" y2="182"/>
-      <line x1="108" y1="32" x2="108" y2="182"/>
-      <line x1="111" y1="32" x2="111" y2="182"/>
+      <line x1="97" y1="28" x2="97" y2="160"/>
+      <line x1="100" y1="28" x2="100" y2="160"/>
+      <line x1="103" y1="28" x2="103" y2="160"/>
     </g>
-    <path d="M36 96 Q24 120 36 144 M204 96 Q216 120 204 144" fill="none" stroke="currentColor" stroke-width="4"/>
   </symbol>
 
-  <!-- 5. Dave Mustaine: One-Way LA Bus Ticket & Flying V -->
-  <symbol id="art-mustaine" viewBox="0 0 240 240">
-    <g transform="rotate(-7 120 110)">
-      <path d="M22 52 H218 V92 a14 14 0 0 0 0 28 V160 H22 V120 a14 14 0 0 0 0 -28 Z"/>
-      <line x1="158" y1="54" x2="158" y2="158" stroke="var(--cut)" stroke-width="3" stroke-dasharray="6 5"/>
-      <text x="90" y="98" text-anchor="middle" font-family="Anton" font-size="34" fill="var(--cut)">ONE WAY</text>
-      <text x="90" y="132" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="16" fill="var(--blood)">NY → LOS ANGELES</text>
-      <text x="188" y="112" text-anchor="middle" font-family="Anton" font-size="18" fill="var(--cut)">1983</text>
+  <!-- Cliff Burton: Bas Gitar + Hale -->
+  <symbol id="halo" viewBox="0 0 200 200">
+    <use href="#bass" transform="translate(26 22) scale(.74)"/>
+    <ellipse cx="100" cy="22" rx="38" ry="9" fill="none" stroke="var(--blood)" stroke-width="4"/>
+    <circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="2 9"/>
+  </symbol>
+
+  <!-- Dave Mustaine: Tek Yön Otobüs Bileti -->
+  <symbol id="ticket" viewBox="0 0 200 200">
+    <g transform="rotate(-5 100 100)">
+      <path d="M10 48 H190 V86 a12 12 0 0 0 0 24 V148 H10 V110 a12 12 0 0 0 0 -24 Z"/>
+      <line x1="142" y1="50" x2="142" y2="146" stroke="var(--cut)" stroke-width="3" stroke-dasharray="5 4"/>
+      <text x="76" y="94" text-anchor="middle" font-family="Anton" font-size="31" fill="var(--cut)">ONE WAY</text>
+      <text x="76" y="124" text-anchor="middle" font-family="Anton" font-size="19" fill="var(--blood)">LOS ANGELES</text>
+      <text x="166" y="104" text-anchor="middle" font-family="Anton" font-size="16" fill="var(--cut)">1983</text>
     </g>
-    <rect x="44" y="172" width="152" height="28" fill="var(--blood)" transform="rotate(3 120 186)"/>
-    <text x="120" y="192" text-anchor="middle" font-family="Anton" font-size="18" fill="#fff" transform="rotate(3 120 186)">NEXT STOP: MEGADETH</text>
   </symbol>
 
-  <!-- 6. Cliff Burton: Rickenbacker Bass + Halo + 1962-1986 -->
-  <symbol id="art-cliff" viewBox="0 0 240 240">
-    <circle cx="120" cy="120" r="98" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="3 8"/>
-    <ellipse cx="120" cy="40" rx="44" ry="11" fill="none" stroke="var(--blood)" stroke-width="5"/>
-    <path d="M84 144 C64 150 62 184 86 198 C108 210 132 210 154 198 C178 184 176 150 156 144 L142 122 H98 Z"/>
-    <rect x="115" y="54" width="10" height="76"/>
-    <rect x="108" y="46" width="24" height="18" rx="3"/>
-    <g stroke="var(--cut)" stroke-width="2">
-      <line x1="118" y1="64" x2="118" y2="188"/>
-      <line x1="122" y1="64" x2="122" y2="188"/>
+  <!-- Ride the Lightning: Şimşek -->
+  <symbol id="bolt" viewBox="0 0 200 200">
+    <path d="M122 6 L44 114 H94 L74 194 L162 76 H112 Z" fill="var(--blood)"/>
+    <circle cx="100" cy="100" r="90" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="9 6"/>
+  </symbol>
+
+  <!-- For Whom the Bell Tolls: Çan -->
+  <symbol id="bell" viewBox="0 0 200 200">
+    <g transform="rotate(-10 100 100)">
+      <path d="M100 20 C65 20 55 60 55 95 C55 130 40 140 30 155 H170 C160 140 145 130 145 95 C145 60 135 20 100 20Z"/>
+      <circle cx="100" cy="172" r="14" fill="var(--blood)"/>
+      <rect x="95" y="6" width="10" height="16"/>
+      <path d="M104 72 L94 102 L108 122 L98 148" fill="none" stroke="var(--cut)" stroke-width="4"/>
     </g>
-    <text x="120" y="228" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="14">1962 — 1986</text>
   </symbol>
 
-  <!-- 7. McGovney & Newsted: Dual Bass Clef / Timeline -->
-  <symbol id="art-bassists" viewBox="0 0 240 240">
-    <rect x="28" y="34" width="184" height="72" rx="6" fill="none" stroke="currentColor" stroke-width="4"/>
-    <text x="44" y="66" font-family="Anton" font-size="24">RON MCGOVNEY</text>
-    <text x="44" y="90" font-family="JetBrains Mono" font-size="13" fill="var(--blood)">1981 – 1982 · FIRST BASSIST</text>
-    <rect x="28" y="132" width="184" height="72" rx="6" fill="var(--blood)"/>
-    <text x="44" y="164" font-family="Anton" font-size="24" fill="#fff">JASON NEWSTED</text>
-    <text x="44" y="188" font-family="JetBrains Mono" font-size="13" fill="#fff">1986 – 2001 · JUSTICE ERA</text>
-  </symbol>
-
-  <!-- 8. NWOBHM & Vinyl -->
-  <symbol id="art-nwobhm" viewBox="0 0 240 240">
-    <circle cx="120" cy="120" r="98"/>
-    <circle cx="120" cy="120" r="78" fill="none" stroke="var(--cut)" stroke-width="2"/>
-    <circle cx="120" cy="120" r="60" fill="none" stroke="var(--cut)" stroke-width="2"/>
-    <circle cx="120" cy="120" r="36" fill="var(--blood)"/>
-    <circle cx="120" cy="120" r="7" fill="var(--cut)"/>
-    <text x="120" y="102" text-anchor="middle" font-family="Anton" font-size="13" fill="#fff">NWOBHM</text>
-    <text x="120" y="146" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#fff">45 RPM · UK</text>
-  </symbol>
-
-  <!-- 9. 1981 The Recycler Newspaper Ad -->
-  <symbol id="art-recycler" viewBox="0 0 240 240">
-    <rect x="24" y="20" width="192" height="200" fill="none" stroke="currentColor" stroke-width="5"/>
-    <rect x="38" y="34" width="164" height="28"/>
-    <text x="120" y="54" text-anchor="middle" font-family="Anton" font-size="20" fill="var(--cut)">THE RECYCLER · 1981</text>
-    <g stroke="currentColor" stroke-width="4" opacity=".45">
-      <line x1="40" y1="80" x2="200" y2="80"/>
-      <line x1="40" y1="95" x2="180" y2="95"/>
-      <line x1="40" y1="186" x2="200" y2="186"/>
-      <line x1="40" y1="201" x2="170" y2="201"/>
+  <!-- Master of Puppets: Kukla İpleri -->
+  <symbol id="puppet" viewBox="0 0 200 200">
+    <rect x="38" y="12" width="124" height="10" fill="var(--blood)"/>
+    <rect x="95" y="6" width="10" height="36" fill="var(--blood)"/>
+    <g stroke="currentColor" stroke-width="2.5">
+      <line x1="52" y1="22" x2="70" y2="130"/>
+      <line x1="100" y1="42" x2="100" y2="106"/>
+      <line x1="148" y1="22" x2="130" y2="130"/>
+      <line x1="78" y1="22" x2="88" y2="184"/>
+      <line x1="122" y1="22" x2="112" y2="184"/>
     </g>
-    <ellipse cx="120" cy="140" rx="82" ry="34" fill="none" stroke="var(--blood)" stroke-width="6"/>
-    <text x="120" y="136" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="12">DRUMMER LOOKING FOR</text>
-    <text x="120" y="153" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="12">OTHER METAL MUSICIANS</text>
+    <circle cx="100" cy="122" r="16"/>
+    <path d="M76 144 H124 L117 185 H83 Z"/>
   </symbol>
 
-  <!-- 10. 1982 No Life 'til Leather Cassette -->
-  <symbol id="art-cassette" viewBox="0 0 240 240">
-    <rect x="20" y="54" width="200" height="132" rx="12" fill="none" stroke="currentColor" stroke-width="6"/>
-    <rect x="36" y="70" width="168" height="72" rx="4" fill="var(--blood)"/>
-    <text x="120" y="90" text-anchor="middle" font-family="Anton" font-size="17" fill="#fff">NO LIFE 'TIL LEATHER</text>
-    <circle cx="80" cy="116" r="16" fill="var(--cut)"/>
-    <circle cx="160" cy="116" r="16" fill="var(--cut)"/>
-    <rect x="98" y="108" width="44" height="16" fill="var(--cut)"/>
-    <polygon points="56,186 70,160 170,160 184,186" fill="none" stroke="currentColor" stroke-width="4"/>
+  <!-- Enter Sandman: Hilal ve Kum Saati -->
+  <symbol id="moon" viewBox="0 0 200 200">
+    <path d="M126 18 A80 80 0 1 0 180 130 A65 65 0 1 1 126 18Z"/>
+    <polygon points="130,62 174,62 152,94" fill="var(--blood)"/>
+    <polygon points="152,94 130,126 174,126" fill="var(--blood)"/>
+    <circle cx="154" cy="40" r="4"/>
+    <circle cx="176" cy="90" r="4"/>
   </symbol>
 
-  <!-- 11. 1983 Kill 'Em All Sledgehammer -->
-  <symbol id="art-killemall" viewBox="0 0 240 240">
-    <circle cx="120" cy="138" r="76" fill="var(--blood)" opacity=".22"/>
-    <rect x="112" y="76" width="16" height="136" rx="4" transform="rotate(-24 120 144)"/>
-    <rect x="64" y="42" width="104" height="44" rx="6" transform="rotate(-24 116 64)"/>
-    <circle cx="72" cy="176" r="12" fill="var(--blood)"/>
-    <circle cx="168" cy="166" r="16" fill="var(--blood)"/>
-    <circle cx="154" cy="194" r="8" fill="var(--blood)"/>
-  </symbol>
-
-  <!-- 12. 1984 Ride the Lightning -->
-  <symbol id="art-lightning" viewBox="0 0 240 240">
-    <polygon points="136,12 56,128 112,128 92,228 186,98 128,98" fill="var(--blood)"/>
-    <path d="M36 44 L64 72 M204 44 L176 72 M32 186 L62 162 M208 186 L178 162" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
-    <circle cx="120" cy="120" r="102" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="10 6"/>
-  </symbol>
-
-  <!-- 13. 1984 Creeping Death -->
-  <symbol id="art-creeping" viewBox="0 0 240 240">
-    <path d="M54 218 V44 H186 V218" fill="none" stroke="currentColor" stroke-width="16"/>
-    <rect x="46" y="32" width="148" height="16" fill="var(--blood)"/>
-    <rect x="46" y="48" width="16" height="58" fill="var(--blood)"/>
-    <rect x="178" y="48" width="16" height="58" fill="var(--blood)"/>
-    <path d="M84 218 L120 132 L156 218 Z" opacity=".35"/>
-  </symbol>
-
-  <!-- 14. 1984 For Whom the Bell Tolls -->
-  <symbol id="art-bell" viewBox="0 0 240 240">
-    <g transform="rotate(-12 120 110)">
-      <path d="M120 26 C78 26 66 72 66 114 C66 154 48 166 36 184 H204 C192 166 174 154 174 114 C174 72 162 26 120 26Z"/>
-      <circle cx="120" cy="202" r="16" fill="var(--blood)"/>
-      <rect x="113" y="10" width="14" height="20"/>
-      <path d="M124 88 L112 122 L128 144 L116 176" fill="none" stroke="var(--cut)" stroke-width="5"/>
+  <!-- Nothing Else Matters: Boş Tel Tab -->
+  <symbol id="heart" viewBox="0 0 200 200">
+    <path d="M100 172 C24 118 24 46 66 46 C86 46 97 58 100 70 C103 58 114 46 134 46 C176 46 176 118 100 172Z"/>
+    <g stroke="var(--cut)" stroke-width="2.5">
+      <line x1="52" y1="88" x2="148" y2="88"/>
+      <line x1="56" y1="104" x2="144" y2="104"/>
+      <line x1="64" y1="120" x2="136" y2="120"/>
     </g>
-    <path d="M24 92 Q14 120 24 148 M216 92 Q226 120 216 148" fill="none" stroke="var(--blood)" stroke-width="4"/>
   </symbol>
 
-  <!-- 15. 1984 Fade to Black -->
-  <symbol id="art-fade" viewBox="0 0 240 240">
+  <!-- Welcome Home (Sanitarium): Parmaklıklı Pencere -->
+  <symbol id="win" viewBox="0 0 200 200">
+    <path d="M35 185 V85 A65 65 0 0 1 165 85 V185 Z"/>
+    <g stroke="var(--cut)" stroke-width="8">
+      <line x1="68" y1="25" x2="68" y2="185"/>
+      <line x1="100" y1="20" x2="100" y2="185"/>
+      <line x1="132" y1="25" x2="132" y2="185"/>
+      <line x1="35" y1="105" x2="165" y2="105"/>
+    </g>
+    <rect x="28" y="180" width="144" height="8" fill="var(--blood)"/>
+  </symbol>
+
+  <!-- Orion: Takımyıldızı -->
+  <symbol id="stars" viewBox="0 0 200 200">
+    <g stroke="currentColor" stroke-width="2.5">
+      <line x1="56" y1="36" x2="80" y2="98"/>
+      <line x1="144" y1="42" x2="120" y2="88"/>
+      <line x1="80" y1="98" x2="120" y2="88"/>
+      <line x1="80" y1="98" x2="68" y2="168"/>
+      <line x1="120" y1="88" x2="138" y2="172"/>
+      <line x1="68" y1="168" x2="138" y2="172"/>
+    </g>
+    <circle cx="80" cy="98" r="8" fill="var(--blood)"/>
+    <circle cx="100" cy="93" r="8" fill="var(--blood)"/>
+    <circle cx="120" cy="88" r="8" fill="var(--blood)"/>
+    <circle cx="56" cy="36" r="10"/>
+    <circle cx="144" cy="42" r="9"/>
+    <circle cx="68" cy="168" r="9"/>
+    <circle cx="138" cy="172" r="10"/>
+  </symbol>
+
+  <!-- Creeping Death: İşaretli Kapı -->
+  <symbol id="door" viewBox="0 0 200 200">
+    <path d="M45 195 V40 H155 V195" fill="none" stroke="currentColor" stroke-width="16"/>
+    <rect x="38" y="30" width="124" height="12" fill="var(--blood)"/>
+    <rect x="38" y="42" width="14" height="48" fill="var(--blood)"/>
+    <rect x="148" y="42" width="14" height="48" fill="var(--blood)"/>
+  </symbol>
+
+  <!-- One: SOS Mors Kodu -->
+  <symbol id="morse" viewBox="0 0 200 200">
+    <circle cx="28" cy="84" r="11"/>
+    <circle cx="58" cy="84" r="11"/>
+    <circle cx="88" cy="84" r="11"/>
+    <rect x="112" y="73" width="24" height="22" rx="3" fill="var(--blood)"/>
+    <rect x="142" y="73" width="24" height="22" rx="3" fill="var(--blood)"/>
+    <rect x="172" y="73" width="24" height="22" rx="3" fill="var(--blood)"/>
+    <circle cx="70" cy="134" r="11"/>
+    <circle cx="100" cy="134" r="11"/>
+    <circle cx="130" cy="134" r="11"/>
+  </symbol>
+
+  <!-- Fade to Black: Kararma -->
+  <symbol id="fade" viewBox="0 0 200 200">
     <defs>
-      <linearGradient id="fadeGrad" x1="0" y1="0" x2="0" y2="1">
+      <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="currentColor"/>
         <stop offset="65%" stop-color="var(--blood)"/>
         <stop offset="100%" stop-color="var(--cut)"/>
       </linearGradient>
     </defs>
-    <rect x="24" y="24" width="192" height="192" fill="url(#fadeGrad)"/>
-    <circle cx="120" cy="136" r="36" fill="var(--cut)"/>
-    <line x1="24" y1="136" x2="216" y2="136" stroke="var(--cut)" stroke-width="4"/>
+    <rect x="16" y="16" width="168" height="168" fill="url(#fg)"/>
+    <circle cx="100" cy="118" r="32" fill="var(--cut)"/>
   </symbol>
 
-  <!-- 16. 1986 Master of Puppets -->
-  <symbol id="art-puppet" viewBox="0 0 240 240">
-    <rect x="44" y="18" width="152" height="12" fill="var(--blood)"/>
-    <rect x="114" y="10" width="12" height="44" fill="var(--blood)"/>
-    <g stroke="currentColor" stroke-width="2.5" opacity=".75">
-      <line x1="60" y1="30" x2="84" y2="150"/>
-      <line x1="120" y1="54" x2="120" y2="122"/>
-      <line x1="180" y1="30" x2="156" y2="150"/>
-      <line x1="92" y1="30" x2="104" y2="212"/>
-      <line x1="148" y1="30" x2="136" y2="212"/>
+  <!-- 1981 Gazete İlanı -->
+  <symbol id="ad" viewBox="0 0 200 200">
+    <rect x="20" y="22" width="160" height="156" fill="none" stroke="currentColor" stroke-width="5"/>
+    <rect x="34" y="36" width="132" height="22"/>
+    <g stroke="currentColor" stroke-width="5">
+      <line x1="34" y1="76" x2="166" y2="76"/>
+      <line x1="34" y1="92" x2="166" y2="92"/>
+      <line x1="34" y1="108" x2="148" y2="108"/>
+      <line x1="34" y1="124" x2="166" y2="124"/>
     </g>
-    <circle cx="120" cy="136" r="18"/>
-    <path d="M92 162 H148 L140 214 H100 Z"/>
+    <ellipse cx="100" cy="148" rx="70" ry="20" fill="none" stroke="var(--blood)" stroke-width="6"/>
   </symbol>
 
-  <!-- 17. 1986 Welcome Home (Sanitarium) -->
-  <symbol id="art-sanitarium" viewBox="0 0 240 240">
-    <path d="M44 216 V100 A76 76 0 0 1 196 100 V216 Z"/>
-    <g stroke="var(--cut)" stroke-width="9">
-      <line x1="82" y1="30" x2="82" y2="216"/>
-      <line x1="120" y1="24" x2="120" y2="216"/>
-      <line x1="158" y1="30" x2="158" y2="216"/>
-      <line x1="44" y1="124" x2="196" y2="124"/>
-    </g>
-    <rect x="36" y="210" width="168" height="10" fill="var(--blood)"/>
-  </symbol>
-
-  <!-- 18. 1986 Orion Constellation -->
-  <symbol id="art-orion" viewBox="0 0 240 240">
-    <g stroke="currentColor" stroke-width="2.5" opacity=".65">
-      <line x1="66" y1="44" x2="96" y2="118"/>
-      <line x1="172" y1="52" x2="144" y2="106"/>
-      <line x1="96" y1="118" x2="144" y2="106"/>
-      <line x1="96" y1="118" x2="80" y2="196"/>
-      <line x1="144" y1="106" x2="166" y2="202"/>
-      <line x1="80" y1="196" x2="166" y2="202"/>
-    </g>
-    <!-- Orion's Belt in Blood Crimson -->
-    <circle cx="96" cy="118" r="9" fill="var(--blood)"/>
-    <circle cx="120" cy="112" r="9" fill="var(--blood)"/>
-    <circle cx="144" cy="106" r="9" fill="var(--blood)"/>
-    <!-- Betelgeuse, Bellatrix, Saiph, Rigel -->
-    <circle cx="66" cy="44" r="12"/>
-    <circle cx="172" cy="52" r="10"/>
-    <circle cx="80" cy="196" r="10"/>
-    <circle cx="166" cy="202" r="12"/>
-  </symbol>
-
-  <!-- 19. 1988 One: SOS Morse Code + ECG Flatline -->
-  <symbol id="art-one" viewBox="0 0 240 240">
-    <polyline points="20,66 68,66 82,32 98,102 114,48 126,66 220,66" fill="none" stroke="var(--blood)" stroke-width="5"/>
-    <!-- S (...) -->
-    <circle cx="44" cy="134" r="10"/>
-    <circle cx="74" cy="134" r="10"/>
-    <circle cx="104" cy="134" r="10"/>
-    <!-- O (---) -->
-    <rect x="130" y="124" width="24" height="20" rx="3" fill="var(--blood)"/>
-    <rect x="162" y="124" width="24" height="20" rx="3" fill="var(--blood)"/>
-    <rect x="194" y="124" width="24" height="20" rx="3" fill="var(--blood)"/>
-    <!-- S (...) -->
-    <circle cx="90" cy="182" r="10"/>
-    <circle cx="120" cy="182" r="10"/>
-    <circle cx="150" cy="182" r="10"/>
-  </symbol>
-
-  <!-- 20. 1991 Enter Sandman -->
-  <symbol id="art-sandman" viewBox="0 0 240 240">
-    <path d="M142 26 A92 92 0 1 0 206 154 A74 74 0 1 1 142 26Z"/>
-    <polygon points="150,74 202,74 176,112" fill="var(--blood)"/>
-    <polygon points="176,112 150,150 202,150" fill="var(--blood)"/>
-    <circle cx="176" cy="48" r="5"/>
-    <circle cx="204" cy="108" r="4"/>
-  </symbol>
-
-  <!-- 21. 1991 Nothing Else Matters: Open Strings Tab -->
-  <symbol id="art-nem" viewBox="0 0 240 240">
-    <rect x="34" y="28" width="172" height="184" rx="8" fill="none" stroke="currentColor" stroke-width="4"/>
-    <text x="120" y="54" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="13">OPEN STRINGS · E B G E</text>
-    <g stroke="currentColor" stroke-width="3">
-      <line x1="56" y1="76" x2="184" y2="76"/>
-      <line x1="56" y1="98" x2="184" y2="98"/>
-      <line x1="56" y1="120" x2="184" y2="120"/>
-      <line x1="56" y1="142" x2="184" y2="142"/>
-      <line x1="56" y1="164" x2="184" y2="164"/>
-      <line x1="56" y1="186" x2="184" y2="186"/>
-    </g>
-    <circle cx="76" cy="186" r="8" fill="var(--blood)"/>
-    <circle cx="102" cy="120" r="8" fill="var(--blood)"/>
-    <circle cx="128" cy="98" r="8" fill="var(--blood)"/>
-    <circle cx="154" cy="76" r="8" fill="var(--blood)"/>
-    <circle cx="174" cy="98" r="8" fill="var(--blood)"/>
-  </symbol>
-
-  <!-- 22. M72 In-The-Round Stadium Stage -->
-  <symbol id="art-rebirth" viewBox="0 0 240 240">
-    <circle cx="120" cy="120" r="96" fill="none" stroke="currentColor" stroke-width="6"/>
-    <circle cx="120" cy="120" r="68" fill="none" stroke="var(--blood)" stroke-width="10" stroke-dasharray="28 12"/>
-    <circle cx="120" cy="120" r="34" fill="var(--blood)"/>
-    <text x="120" y="127" text-anchor="middle" font-family="Anton" font-size="22" fill="#fff">M72</text>
-    <line x1="120" y1="14" x2="120" y2="42" stroke="var(--blood)" stroke-width="5"/>
-    <line x1="120" y1="198" x2="120" y2="226" stroke="var(--blood)" stroke-width="5"/>
-    <line x1="14" y1="120" x2="42" y2="120" stroke="var(--blood)" stroke-width="5"/>
-    <line x1="198" y1="120" x2="226" y2="120" stroke="var(--blood)" stroke-width="5"/>
+  <!-- Plak / Kaset / Albüm -->
+  <symbol id="vinyl" viewBox="0 0 200 200">
+    <circle cx="100" cy="100" r="92"/>
+    <circle cx="100" cy="100" r="68" fill="none" stroke="var(--cut)" stroke-width="2"/>
+    <circle cx="100" cy="100" r="50" fill="none" stroke="var(--cut)" stroke-width="2"/>
+    <circle cx="100" cy="100" r="30" fill="var(--blood)"/>
+    <circle cx="100" cy="100" r="5" fill="var(--cut)"/>
   </symbol>
 </svg>
 
-<canvas id="embers"></canvas>
 <div id="bar"></div>
 <main id="deck"></main>
 <div id="notes"></div>
-
 <nav id="nav">
-  <div class="nav-group">
-    <button id="pv" aria-label="Önceki slayt">‹ GERİ</button>
-    <span id="cnt" title="Tüm slaytları gör (G)">1 / 25</span>
-  </div>
-  <div class="nav-group">
-    <button id="nb" title="Konuşmacı notları (N)">NOT</button>
-    <button id="fs" title="Tam ekran (F)">TAM EKRAN</button>
-    <button id="nx" aria-label="Sonraki slayt">İLERİ ›</button>
-  </div>
+  <button id="pv" aria-label="Geri">‹</button>
+  <span id="cnt"></span>
+  <button id="nb">Not</button>
+  <button id="nx" aria-label="İleri">›</button>
 </nav>
-
-<div id="grid-modal">
-  <div class="grid-top">
-    <h3>SLAYT HARİTASI · RAŞİT &amp; ATA</h3>
-    <button id="close-grid" style="background:var(--blood);color:#fff;border:none;padding:8px 16px;font-family:'JetBrains Mono',monospace;font-weight:700;cursor:pointer">KAPAT [ESC]</button>
-  </div>
-  <div class="grid-cards" id="grid-cards"></div>
-</div>
 
 <script>
 const P = a => (a || []).map(x => `<p>${x}</p>`).join('');
-const A = (id, capLeft, capRight) => `
-  <div class="art-wrap">
-    <div class="art"><svg viewBox="0 0 240 240"><use href="#${id}"/></svg></div>
-    <div class="art-cap"><span>${capLeft || 'METALLICA ARCHIVE'}</span><span>${capRight || '1981–2026'}</span></div>
-  </div>`;
-
-const X = (k, art, capL, capR, t, h, p, q, n, g) => ({ k, art, capL, capR, t, h, p, q, n, g });
-
-const ALBUMS = [
-  { yr: '1983', title: "Kill 'Em All", cert: '4x Platin · Megaforce', note: 'Paul Curcio yapımcılığında kaydedildi; ilk adı "Metal Up Your Ass" olacaktı ancak dağıtımcı reddetti.' },
-  { yr: '1984', title: 'Ride the Lightning', cert: '6x Platin · Megaforce/Elektra', note: 'Kopenhag\'da Flemming Rasmussen ile kaydedildi; balad ve edebiyat temaları ilk kez bu albümde yer aldı.' },
-  { yr: '1986', title: 'Master of Puppets', cert: '8x Platin · Elektra', note: 'Cliff Burton\'ın son albümü. 2015\'te ABD Kongre Kütüphanesi Ulusal Kayıt Arşivi\'ne seçilen ilk metal albümü oldu.' },
-  { yr: '1988', title: '...And Justice for All', cert: '8x Platin · Elektra', note: 'Jason Newsted\'in ilk stüdyo albümü; teknik şarkı yapıları ve "One" ile ilk Grammy ödülünü getirdi.' },
-  { yr: '1991', title: 'Metallica (Black Album)', cert: '2x Elmas (20M+) · Elektra', note: 'Bob Rock yapımcılığında 1 numaraya yerleşti; ABD\'de 20 milyon satışı aşarak 2x Elmas sertifikasına ulaştı.' },
-  { yr: '1996–97', title: 'Load & ReLoad', cert: '5x & 4x Platin · Elektra', note: 'Alternatif hard rock ve blues etkilerinin öne çıktığı çift dönem projesi.' },
-  { yr: '2003', title: 'St. Anger', cert: '2x Platin · Elektra', note: 'Grubun dağılma eşiğinden dönüşünü belgeleyen ham prodüksiyon; bas gitarı yapımcı Bob Rock çaldı.' },
-  { yr: '2008', title: 'Death Magnetic', cert: '2x Platin · Warner Bros.', note: 'Rick Rubin yapımcılığında ve Robert Trujillo\'nun ilk stüdyo kaydıyla thrash köklerine dönüş.' },
-  { yr: '2016', title: 'Hardwired... to Self-Destruct', cert: 'Platin · Blackened', note: 'Grubun kendi bağımsız plak şirketi Blackened Recordings üzerinden çıkardığı çift diskli albüm.' },
-  { yr: '2023', title: '72 Seasons', cert: 'Grammy Kazananı · Blackened', note: '11. stüdyo albümü; çıkış parçası "72 Seasons" 2024 Grammy En İyi Metal Performansı ödülünü kazandı.' }
-];
-
-const SETLIST = [
-  { title: 'Enter Sandman', year: '1991 · Black Album', riff: 'sandman' },
-  { title: 'Master of Puppets', year: '1986 · Master of Puppets', riff: 'puppets' },
-  { title: 'Fade to Black', year: '1984 · Ride the Lightning', riff: 'fade' },
-  { title: 'One (SOS Mors Intro)', year: '1988 · ...And Justice for All', riff: 'one' },
-  { title: 'For Whom the Bell Tolls', year: '1984 · Ride the Lightning', riff: 'bell' },
-  { title: 'Nothing Else Matters', year: '1991 · Black Album', riff: 'nem' }
-];
+const A = id => `<div class="art"><svg viewBox="0 0 200 200"><use href="#${id}"/></svg></div>`;
+const X = (k, art, t, h, p, q, n, g) => ({ k, art, t, h, p, q, n, g });
 
 const S = [
   {
-    k: 'dark', c: 1, title: 'Metallica (Giriş)', sub: 'Kapak · 1981–2026',
-    raw: `
-      <div class="hero-box">
-        <div class="hero-kicker">LOS ANGELES · SAN FRANCISCO · 1981–2026</div>
-        <h1 class="logo">Metallica</h1>
-        <div class="hero-meta">
-          <span class="tape">Raşit &amp; Ata sunar</span>
-          <span class="tour-pass">11 STÜDYO ALBÜMÜ · 9+ GRAMMY · HALL OF FAME</span>
-        </div>
-      </div>`,
-    n: "Selamlama. Sunum planı: Önce kadrodaki 8 isim, ardından 1981 kuruluş hikâyesi, unutulmaz şarkıların edebiyat/tarih kaynakları ve günümüze uzanan dönüşüm."
+    k: 'dark', c: 1,
+    raw: `<div><h1 class="logo">Metallica</h1><span class="tape">Raşit &amp; Ata sunar</span></div>`,
+    n: "Selamlama. Plan: önce üyeler, sonra grubun nasıl doğduğu, ardından şarkılar ve esin kaynakları."
   },
   {
-    k: 'paper', title: 'Sekiz İsim', sub: 'Kadro Özeti',
-    raw: `
-      <div class="col" style="max-width:78ch">
-        <div class="yr">Kadro Haritası · 1981–2026</div>
-        <h2>Sekiz isim</h2>
-        <p>Metallica tarihinde resmî kadroda yer alan 8 müzisyen bulunuyor. Her isme tıklayarak doğrudan ilgili slayta geçebilirsin:</p>
-        <div class="roster-grid">
-          <div class="roster-box">
-            <h3>Güncel Kadro</h3>
-            <div class="roster-item" onclick="go(2)"><b>James Hetfield</b><span>Vokal · Ritim Gitar (1981–)</span></div>
-            <div class="roster-item" onclick="go(3)"><b>Lars Ulrich</b><span>Davul (1981–)</span></div>
-            <div class="roster-item" onclick="go(4)"><b>Kirk Hammett</b><span>Solo Gitar (1983–)</span></div>
-            <div class="roster-item" onclick="go(5)"><b>Robert Trujillo</b><span>Bas Gitar (2003–)</span></div>
-          </div>
-          <div class="roster-box">
-            <h3>Eski Üyeler</h3>
-            <div class="roster-item" onclick="go(6)"><b>Dave Mustaine</b><span>Solo Gitar (1982–1983 · Kovuldu)</span></div>
-            <div class="roster-item" onclick="go(7)"><b>Cliff Burton</b><span>Bas Gitar (1982–1986 · Vefat)</span></div>
-            <div class="roster-item" onclick="go(8)"><b>Ron McGovney</b><span>Bas Gitar (1981–1982)</span></div>
-            <div class="roster-item" onclick="go(8)"><b>Jason Newsted</b><span>Bas Gitar (1986–2001)</span></div>
-          </div>
-        </div>
-      </div>`,
+    k: 'paper',
+    raw: `<div class="col list"><div class="yr">Önce kadro · 1981–2026</div><h2>Sekiz isim</h2><p><b>Şimdi:</b> James Hetfield, Lars Ulrich, Kirk Hammett, Robert Trujillo</p><p><b>Gidenler:</b> Dave Mustaine (kovuldu), Cliff Burton (öldü), Ron McGovney, Jason Newsted</p></div>`,
     g: '8',
-    n: "Kısa özet. İstersen isimlerin üzerine tıklayıp doğrudan o üyenin slaytına atlayabilirsin."
+    n: "Kısa özet. Sırayla hepsini tanıtacağız."
   },
-  X('dark', 'art-hetfield', 'DOWNEY, CA · 1963', 'RITİM & VOKAL', 'Vokal · Ritim Gitar', 'James Hetfield',
-    ["3 Ağustos 1963'te Downey, California'da doğdu. Lars Ulrich'in gazete ilanına yanıt vererek grubun temelini attı.",
-     "Şarkı sözlerinin neredeyse tamamını yazar; sağ elinin yüksek hızdaki downpicking (üstten vuruş) tekniği thrash metalin ritim standardını belirledi."],
-    "Grubun sesini ve sahne duruşunu belirleyen ana omurga.",
-    "Hetfield sahnede hem ana vokal hem ritim gitarist; riff mimarisinin başrolü.", "1963"),
+  X('dark', 'v', 'Vokal · ritim gitar', 'James Hetfield',
+    ["3 Ağustos 1963, Downey, California.",
+     "Kurucu. Lars Ulrich'in gazete ilanına cevap veren kişi o. Şarkı sözlerinin büyük kısmını yazar, sert sağ elle çaldığı hızlı ritim riffleriyle (downpicking) tanınır."],
+    "Grubun sesini belirleyen isim.",
+    "Hetfield sahnede hem ana vokal hem ritim gitarist."),
 
-  X('paper', 'art-lars', 'GENTOFTE, DK · 1963', 'KURUCU DAVULCU', 'Davul · Kurucu', 'Lars Ulrich',
-    ["26 Aralık 1963'te Danimarka'nın Gentofte kentinde doğdu. Babası tenisçi ve caz eleştirmeni Torben Ulrich'ti.",
-     "1980'de ABD'ye taşındı. İngiliz heavy metal gruplarına tutkundu; 1981'de Diamond Head'i izlemek için İngiltere'ye gidip grupla birlikte yaşadı."],
-    "Grubu kuran gazete ilanını o verdi ve düzenlemeleri yönetti.",
-    "Lars gruba hem şarkı kurgusu hem de müzik endüstrisi stratejisi tarafında yön verdi.", "1981"),
+  X('paper', 'drum', 'Davul', 'Lars Ulrich',
+    ["26 Aralık 1963, Gentofte, Danimarka. Babası tenisçi ve caz eleştirmeni Torben Ulrich.",
+     "1980'de ABD'ye taşındı. İngiliz metal gruplarına takıntılıydı; 1981'de Diamond Head'in peşinden İngiltere'ye gitti."],
+    "Grubu kuran ilanı o verdi.",
+    "Lars gruba hem iş hem müzik düzenlemesi tarafında yön verdi."),
 
-  X('dark', 'art-kirk', 'SAN FRANCISCO · 1962', 'SOLO GİTAR', 'Solo Gitar · 1983–', 'Kirk Hammett',
-    ["18 Kasım 1962, San Francisco doğumlu. Metallica'ya katılmadan önce Bay Area thrash grubu Exodus'un kurucuları arasındaydı.",
-     "Joe Satriani'den gitar dersleri aldı. Nisan 1983'te Dave Mustaine'in yerine gruba katıldı. Korku sineması ve poster koleksiyoneri."],
-    "Wah pedalı kullanımı ve melodik soloları grubun imzasına dönüştü.",
-    "Kirk katıldığında Kill 'Em All kayıtlarına günler kalmıştı.", "1983"),
+  X('dark', 'gtr', 'Solo gitar', 'Kirk Hammett',
+    ["18 Kasım 1962, San Francisco. Exodus grubunun kurucularındandı.",
+     "Joe Satriani'den ders aldı. Nisan 1983'te Dave Mustaine'in yerine katıldı. Korku filmleri meraklısı."],
+    "Wah pedalı ve melodik solo sesinin imzası.",
+    "Kirk gelmeden önce solo gitarı Mustaine çalıyordu."),
 
-  X('paper', 'art-trujillo', 'SANTA MONICA · 1964', 'BAS GİTAR · 2003–', 'Bas Gitar · 2003–', 'Robert Trujillo',
-    ["23 Ekim 1964, Santa Monica doğumlu. Suicidal Tendencies, Infectious Grooves ve Ozzy Osbourne'un grubunda çaldı.",
-     "2003'te seçmeleri kazanarak Metallica'ya katıldı. Pena yerine parmak tekniğiyle yüksek tempolu rifflere funk ve groove esnekliği kattı."],
-    "20 yılı aşkın süredir grubun kesintisiz basçısı.",
-    "Trujillo'nun katılımıyla St. Anger sonrası canlı performans enerjisi zirveye çıktı.", "2003"),
+  X('paper', 'bass', 'Bas', 'Robert Trujillo',
+    ["23 Ekim 1964, Santa Monica.",
+     "Suicidal Tendencies, Infectious Grooves ve Ozzy Osbourne'un grubunda çaldı. 2003'te Metallica'ya katıldı. Parmak tekniği ve funk etkisiyle bas gitarı çok hareketli çalar."],
+    "En yeni üye, 20 yılı aşkın süredir grupta.",
+    "Trujillo gelince bas sesi yeniden öne çıktı."),
 
-  X('dark', 'art-mustaine', 'LA MESA, CA · 1961', 'MEGADETH KURUCUSU', 'Eski Solo Gitarist · 1982–83', 'Dave Mustaine',
-    ["13 Eylül 1961 doğumlu. 1982'de gruba girdi ve ilk iki albümdeki birçok temel riff'in yazımında yer aldı.",
-     "Nisan 1983'te alkol ve grup içi çatışmalar nedeniyle New York'ta gruptan çıkarıldı; kendisine Los Angeles'a tek yön otobüs bileti verildi.",
-     "Aynı yıl kendi grubu <b>Megadeth</b>'i kurarak thrash metalin 'Big Four' rekabetini başlattı."],
-    "The Four Horsemen parçasının ilk taslağı onun The Mechanix bestesidir.",
-    "Mustaine'in ayrılığı metal tarihinin en üretken rekabetlerinden birini doğurdu.", "83"),
+  X('dark', 'ticket', 'Kovulan kurucu gitarist', 'Dave Mustaine',
+    ["13 Eylül 1961, La Mesa, California. 1982'de gruba solo gitarist olarak girdi.",
+     "Erken dönem şarkıların çoğunda riffleri var. Nisan 1983'te alkol ve kavgalar yüzünden New York'ta kovuldu, Los Angeles'a giden bir otobüs bileti verildi.",
+     "Aynı yıl <b>Megadeth</b>'i kurdu."],
+    "The Four Horsemen'ın ilk hali onun The Mechanix şarkısı.",
+    "Hikâye: Mustaine'in kovulması, thrash'in en büyük rekabetini başlattı."),
 
-  X('paper', 'art-cliff', 'CASTRO VALLEY · 1962–86', 'RICKENBACKER 4001', 'Bas Gitar · 1982–1986', 'Cliff Burton',
-    ["10 Şubat 1962 doğumlu. Trauma grubundan transfer edildi; tek şartı grubun Los Angeles'tan San Francisco Körfez Bölgesi'ne taşınmasıydı.",
-     "Klasik müzik ve Bach armonilerinden besleniyor, bas gitarı distortion ve wah pedalıyla solo enstrüman gibi kullanıyordu.",
-     "27 Eylül 1986'da İsveç turnesinde tur otobüsünün kayması sonucu 24 yaşında hayatını kaybetti."],
-    "Orion ve For Whom the Bell Tolls'taki bas pasajları onun imzasıdır.",
-    "Burada biraz durakla. Cliff hâlâ grubun müzikal ruhunu en çok etkileyen isim olarak anılır.", "86"),
+  X('paper', 'halo', 'Bas · 1982–1986', 'Cliff Burton',
+    ["10 Şubat 1962, Castro Valley. Trauma grubundan geldi. Gruba katılma şartı: San Francisco Körfez Bölgesi'ne taşınmaktı.",
+     "Klasik müzik ve Bach'tan beslenirdi, basını wah pedalıyla gitar gibi çalardı.",
+     "27 Eylül 1986'da İsveç'te otobüs kazasında 24 yaşında öldü."],
+    "Orion'daki bas bölümleri onun imzası.",
+    "Burada yavaşla. Cliff hâlâ en sevilen üyelerden biri."),
 
-  X('dark', 'art-bassists', 'BAS MİRASI', '1981–2001', 'Diğer Eski Basçılar', 'McGovney ve Newsted',
-    ["<b>Ron McGovney (1981–1982):</b> Lars ve James'in ilk dönem arkadaşı. İlk provalar ve demo kayıtları onun evinde yapıldı; 1982 sonunda ayrıldı.",
-     "<b>Jason Newsted (1986–2001):</b> Flotsam and Jetsam'dan geldi. Cliff Burton'ın ardından 15 yıl boyunca sahne enerjisi ve geri vokalleriyle grubu taşıdı; Ocak 2001'de ayrıldı."],
-    "Kadro değişti ama sahnedeki hız ve sertlik hiç düşmedi.",
-    "Üyeler bölümünü burada tamamlıyoruz. Şimdi grubun 1981'deki doğuş hikâyesine geçiyoruz.", "BASS"),
+  X('dark', 'bass', 'Bas · diğer eski üyeler', 'McGovney ve Newsted',
+    ["<b>Ron McGovney</b> (1981–82): Lars'ın arkadaşı, ilk basçı. Provalar onun evinde yapıldı, kavgalar yüzünden 1982'de ayrıldı.",
+     "<b>Jason Newsted</b> (1986–2001): Flotsam and Jetsam'dan geldi, Cliff'in yerini aldı. 15 yıl grupta kaldı, Ocak 2001'de ayrıldı."],
+    "Kadro değişti, ses değişmedi.",
+    "Üyeler bölümünü burada bitir. Sonraki slayt: grup nasıl doğdu."),
 
-  X('paper', 'art-nwobhm', 'İNGİLTERE · 1979–81', 'NWOBHM AKIMI', 'Hikâye · Bölüm 1', 'İngiliz Metal Dalgası',
-    ["1970'lerin sonunda İngiltere'de <b>NWOBHM</b> (New Wave of British Heavy Metal) yükseldi: Diamond Head, Iron Maiden, Saxon ve Motörhead.",
-     "Lars Ulrich bu grupların plak ve kasetlerini biriktiriyordu. Metallica'nın ilk konserlerinde Diamond Head şarkıları çalındı."],
-    "Formül netti: İngiliz heavy metal melodisi + punk hızı = Thrash Metal.",
-    "Thrash metalin temel tarifi: heavy metal riffleri ile hardcore punk temposunun birleşimi.", "UK"),
+  X('paper', 'vinyl', 'Hikâye · 1', 'Lars ve İngiliz metal dalgası',
+    ["1970'lerin sonunda İngiltere'de <b>NWOBHM</b> (yeni nesil İngiliz heavy metal) patladı: Diamond Head, Iron Maiden, Motörhead.",
+     "Lars bu grupların kasetlerini topluyordu. Metallica'nın ilk günlerinde Diamond Head'in şarkıları sahnede çalındı."],
+    "Ses: İngiliz metali, hız: punk.",
+    "Thrash'in tarifi: heavy metal + punk hızı."),
 
-  X('dark', 'art-recycler', '28 EKİM 1981', 'THE RECYCLER İLANI', 'Hikâye · Bölüm 2 · 1981', 'Gazete İlanı ve İsim',
-    ["Lars, Los Angeles'ta <i>The Recycler</i> gazetesine müzisyen ilanı verdi; James Hetfield yanıtladı ve 28 Ekim 1981'de grup resmen kuruldu.",
-     "<b>İsim hikâyesi:</b> Fanzin yayıncısı Ron Quintana yeni dergisi için Lars'a 'Metallica' ve 'Metal Mania' isimlerini danıştı. Lars 'Metal Mania'yı önerip 'Metallica' adını kendi grubuna sakladı."],
-    "Metallica ismi aslında bir müzik dergisi için düşünülmüştü.",
-    "Şaşırtıcı detay: Grubun adı başka bir yayın projesi için hazırlanmıştı.", "1981"),
+  X('dark', 'ad', 'Hikâye · 2 · 1981', 'Gazete ilanı ve isim',
+    ["Lars, Los Angeles'ta <i>The Recycler</i> gazetesine ilan verdi. James cevap verdi. Kuruluş tarihi: 28 Ekim 1981.",
+     "İsim hikâyesi: fanzin yayıncısı Ron Quintana'ya isim önerirken Lars 'Metallica'yı fanzine önerdi. Quintana vazgeçti, fanzine 'Metal Mania' dedi. Lars adı kendi grubuna aldı."],
+    "İsim aslında bir fanzin için düşünülmüştü.",
+    "Şaşırtıcı detay: grubun adı başka bir proje için düşünülmüştü.", "1981"),
 
-  X('paper', 'art-cassette', 'KASET TAKASI · 1982', 'NO LIFE \'TIL LEATHER', 'Hikâye · Bölüm 3 · 1982', 'İlk Plak ve Demo Kaset',
-    ["1982'de grup <i>Metal Massacre</i> derleme albümünde 'Hit the Lights' parçasıyla ilk kez plağa girdi.",
-     "Aynı yıl kaydedilen 'No Life 'til Leather' demosu, hayranların kasetleri çoğaltıp birbirine postalamasıyla (tape trading) kıtalar arası yayıldı."],
-    "İnternet yoktu; yayılma ağı elden ele gezen kasetlerdi.",
-    "Yeraltı kaset takası kültürü grubu daha ilk albümü çıkmadan meşhur etti.", "1982"),
+  X('paper', 'vinyl', 'Hikâye · 3 · 1982', 'Metal Massacre ve demo',
+    ["1982: Grup <i>Metal Massacre</i> derlemesinde 'Hit the Lights' ile ilk kez plağa girdi.",
+     "Aynı yıl 'No Life 'til Leather' demosu kaset takasıyla (tape trading) dünyaya yayıldı."],
+    "Yayılma yolu: kaset takası, internet yok.",
+    "Underground kaset kültürü grubu büyüttü.", "1982"),
 
-  X('dark', 'art-killemall', 'MEGAFORCE · 1983', 'KILL \'EM ALL', 'Hikâye · Bölüm 4 · 1983', 'New York ve İlk Albüm',
-    ["Plak yapımcısı Jon ve Marsha Zazula grubu New York'a davet etti ve ilk albümü finanse etti.",
-     "25 Temmuz 1983'te çıkan ilk albümün adı 'Metal Up Your Ass' olacaktı. Dağıtımcı şirket kapağı reddedince Cliff Burton 'Hepsini öldürün' diyerek <i>Kill 'Em All</i> adını buldu."],
-    "Albüm bağımsız Megaforce Records etiketiyle yayımlandı.",
-    "İlk albümün sansürlenen ismi yerini metal tarihinin en sert çıkışlarından birine bıraktı.", "1983"),
+  X('dark', 'ticket', 'Hikâye · 4 · 1983', "New York ve Kill 'Em All",
+    ["Plak yapımcısı Jon ve Marsha Zazula grubu New York'a getirdi. Grup bir süre onların yanında kaldı.",
+     "<i>Kill 'Em All</i> 25 Temmuz 1983'te çıktı. İlk adı 'Metal Up Your Ass' olacaktı, plak şirketi kabul etmedi."],
+    "Albümü Megaforce Records çıkardı.",
+    "Gerçek: ilk albüm adı şirkete uymadı.", "83"),
 
-  X('paper', 'art-lightning', 'STEPHEN KING · 1984', 'THE STAND ROMANI', 'Şarkı · 1984', 'Ride the Lightning',
-    ["Şarkı adı, Stephen King'in <i>The Stand</i> (Mahşer) romanındaki elektrikli sandalye idamını anlatan 'ride the lightning' deyiminden alındı.",
-     "Sözler, işlemediği bir suç yüzünden idam sandalyesine oturtulan bir mahkûmun son saniyelerini anlatır."],
-    "Esin kaynağı: Stephen King romanındaki tek bir cümle.",
-    "1984 albümüyle grup ilk kez ölüm, din ve savaş gibi ağır temalara yöneldi.", "84"),
+  X('paper', 'bolt', 'Şarkı · 1984', 'Ride the Lightning',
+    ["Başlık, Stephen King'in <i>The Stand</i> romanındaki bir ifadeden: elektrikli sandalye.",
+     "Şarkı idam mahkûmunun gözünden yazıldı."],
+    "Esin: bir roman satırı.",
+    "Albümde grup ilk kez daha geniş temalara girdi."),
 
-  X('dark', 'art-creeping', 'EXODUS · 1984', 'ON BELA HİKÂYESİ', 'Şarkı · 1984', 'Creeping Death',
-    ["Kutsal Kitap'taki Çıkış (Exodus) bölümünde anlatılan Mısır'a gelen on bela ve Pesah gecesini konu alır.",
-     "Kapı pervazlarına işaret sürülen evlerin korunması ve ilk doğanların ölümü şarkının dramatik yapısını kurar."],
-    "Esin kaynağı: Antik Mısır ve Çıkış anlatısı.",
-    "Konserlerde seyircinin hep bir ağızdan 'Die!' diye eşlik ettiği klasik.", "1984"),
+  X('dark', 'door', 'Şarkı · 1984', 'Creeping Death',
+    ["Kutsal Kitap'taki Mısır'a gelen on bela ve Pesah hikâyesini anlatır.",
+     "Kapılara işaret sürülen evlerin korunması hikâyesi şarkının merkezi."],
+    "Esin: Çıkış (Exodus) kitabı.",
+    "Hız ve gerilim tarihi bir hikâyeye bağlandı."),
 
-  X('paper', 'art-bell', 'HEMINGWAY · 1984', 'ÇANLAR KİMİN İÇİN ÇALIYOR', 'Şarkı · 1984', 'For Whom the Bell Tolls',
-    ["Ernest Hemingway'in 1940 tarihli, İspanya İç Savaşı'nı anlatan <i>Çanlar Kimin İçin Çalıyor</i> romanından esinlendi.",
-     "Roman adı şair John Donne'ın dizelerinden gelir. Girişteki gitar sanılan o ünlü melodi aslında Cliff Burton'ın distortion'lı bas gitarıdır."],
-    "Esin kaynağı: Bir savaş romanı ve Cliff Burton'ın bas solosu.",
-    "Dağ tepesinde kuşatılan beş askerin son çatışmasını anlatır.", "BELL"),
+  X('paper', 'bell', 'Şarkı · 1984', 'For Whom the Bell Tolls',
+    ["Ernest Hemingway'in 1940 tarihli, İspanya İç Savaşı'nı anlatan romanından.",
+     "Roman adı John Donne'ın bir şiirinden geliyor. Girişte gitar sanılan bas bölümü Cliff Burton'ın."],
+    "Esin: bir savaş romanı.",
+    "Şarkı savaşta ölümün anlamını sorgular."),
 
-  X('dark', 'art-fade', 'İLK BALAD · 1984', 'FADE TO BLACK', 'Şarkı · 1984', 'Fade to Black',
-    ["Metallica'nın akustik gitarla başlayan ilk metal baladı. Ocak 1984'te Boston'da grubun tüm ekipmanlarının (ve Cliff'in özel amfisinin) çalınması sonrası Hetfield'in yaşadığı çöküntüden doğdu.",
-     "Çıktığında bazı sert thrash hayranları grubu 'yumuşamakla' eleştirdi; bugün konserlerin vazgeçilmezi."],
-    "Esin kaynağı: Çalınan ekipmanlar ve derin umutsuzluk.",
-    "Dinamik geçişleriyle metal baladı türünün kurallarını değiştirdi.", "FADE"),
+  X('dark', 'fade', 'Şarkı · 1984', 'Fade to Black',
+    ["Metallica'nın ilk metal baladı. Ocak 1984'te Boston'da Hetfield'in ve grubun ekipmanları çalındığı dönemde yaşadığı umutsuzluğu anlatır.",
+     "Bazı hayranlar balad yazdıkları için tepki gösterdi."],
+    "Esin: kayıp ve umutsuzluk duygusu.",
+    "Burada ses yavaşlar, bu da grubun tek yönlü olmadığını gösterdi."),
 
-  X('paper', 'art-puppet', 'KONGRE KÜTÜPHANESİ', '8X PLATİN · 1986', 'Şarkı · 1986', 'Master of Puppets',
-    ["Madde bağımlılığının insan iradesini görünmez iplerle yöneten bir kuklacıya dönüşmesini anlatır.",
-     "Albüm, 2015 yılında ABD Kongre Kütüphanesi tarafından 'kültürel ve tarihi önemi' nedeniyle Ulusal Kayıt Arşivi'ne seçilen <b>ilk metal albümü</b> oldu."],
-    "Esin kaynağı: Bağımlılığın insan üzerindeki kontrolü.",
-    "2025 itibarıyla ABD'de 8x Platin sertifikasına ulaştı.", "1986"),
+  X('paper', 'puppet', 'Şarkı · 1986', 'Master of Puppets',
+    ["Bağımlılığı anlatır: madde insanı kukla gibi yönetir.",
+     "Albüm 2015'te ABD Kongre Kütüphanesi'nin Ulusal Kayıt Arşivi'ne giren ilk metal albümü oldu."],
+    "Esin: bağımlılığın kontrolü.",
+    "Kukla fikri albüm kapağıyla da bağlantılı."),
 
-  X('dark', 'art-sanitarium', 'KEN KESEY · 1986', 'GUGUK KUŞU', 'Şarkı · 1986', 'Welcome Home (Sanitarium)',
-    ["Ken Kesey'in <i>Guguk Kuşu</i> (One Flew Over the Cuckoo's Nest) romanından ve film uyarlamasından esinlendi.",
-     "Akıl hastanesine kapatılan ve çevresindeki baskıcı sisteme direnen bir hastanın iç sesini yansıtır."],
-    "Esin kaynağı: Bir edebiyat klasiği ve özgürlük arayışı.",
-    "Sakin başlayan arpejler finalde isyan temposuna yükselir.", "1986"),
+  X('dark', 'win', 'Şarkı · 1986', 'Welcome Home (Sanitarium)',
+    ["Ken Kesey'in <i>Guguk Kuşu</i> romanından esinlenen şarkı, akıl hastanesindeki bir hastanın bakışını anlatır."],
+    "Esin: roman ve film.",
+    "Anlatıcı yanlış yere kapatıldığını düşünen biri."),
 
-  X('paper', 'art-orion', 'TAKIMYILDIZI · 1986', 'ENSTRÜMANTAL', 'Şarkı · 1986', 'Orion',
-    ["8 dakika 27 saniyelik sözsüz (enstrümantal) başyapıt. Adını uzaydaki görkemli Orion takımyıldızından alır.",
-     "Orta bölümdeki çok katmanlı bas armonisi tamamen Cliff Burton'ın bestesidir. Eylül 1986'daki anma töreninde bu parça çalındı."],
-    "Esin kaynağı: Kozmik atmosfer ve Cliff Burton'ın klasik müzik vizyonu.",
-    "Cliff Burton'a saygı duruşu niteliğindeki en özel parça.", "ORION"),
+  X('paper', 'stars', 'Şarkı · 1986', 'Orion',
+    ["Sözsüz parça (enstrümantal). Adını takımyıldızından alır.",
+     "Cliff Burton'ın fikirleri ve çok katmanlı bas bölümleri parçanın temelinde. Cliff'in anma töreninde çalındı."],
+    "Esin: gökyüzü ve Cliff'in bas çalışı.",
+    "Şarkıyı dinletmek için iyi bir an."),
 
-  X('dark', 'art-one', 'İLK GRAMMY · 1990', 'SOS · ... --- ...', 'Şarkı · 1988', 'One',
-    ["Dalton Trumbo'nun <i>Johnny Got His Gun</i> romanından: I. Dünya Savaşı'nda uzuvlarını ve duyularını kaybeden bir askerin bilinci açık halde hapsolmasını anlatır.",
-     "Şarkıdaki davul ve gitar vuruşları <b>SOS (... --- ...)</b> mors kodunu taklit eder. Grubun ilk klibi bu şarkıya çekildi ve 1990'da gruba ilk Grammy ödülünü kazandırdı."],
-    "Esin kaynağı: Savaş karşıtı roman ve mors alfabesi.",
-    "Klipte 1971 yapımı film uyarlamasından gerçek sahneler kullanıldı.", "ONE"),
+  X('dark', 'morse', 'Şarkı · 1988', 'One',
+    ["Dalton Trumbo'nun <i>Johnny Got His Gun</i> romanından: savaşta yaralanan bir askerin dış dünyayla iletişimi kopar.",
+     "Şarkıdaki ritimler <b>SOS (... --- ...)</b> mors kodunu taklit eder. Klipte 1971 film uyarlaması kullanıldı ve grup ilk Grammy'sini (1990) bu şarkıyla aldı."],
+    "Esin: roman, mors kodu ve film.",
+    "Grubun ilk klibi bu şarkı için çekildi."),
 
-  X('paper', 'art-sandman', 'BLACK ALBUM · 1991', '2X ELMAS SERTİFİKA', 'Şarkı · 1991', 'Enter Sandman',
-    ["Kirk Hammett'in gece yarısı kaydettiği riff üzerine kuruldu. Sözler çocukluk kâbuslarını ve masallardaki uyku perisi 'Sandman' figürünü karanlık bir dille işler.",
-     "<i>Black Album</i> ABD'de 20 milyon satışı aşarak <b>2x Elmas</b> sertifikası aldı ve grubu küresel stadyum seviyesine taşıdı."],
-    "Esin kaynağı: Çocukluk korkuları ve kâbuslar.",
-    "İlk iki notası çalındığı anda tüm stadyumun tanıdığı riff.", "1991"),
+  X('paper', 'moon', 'Şarkı · 1991', 'Enter Sandman',
+    ["Kirk Hammett'in riffi üzerine kuruldu. Sözler çocukluk kâbuslarını ve 'Sandman' masal figürünü anlatır.",
+     "<i>Black Album</i> ABD'de 20 milyon satışı aşarak 2x Elmas sertifikasına ulaştı."],
+    "Esin: çocukluk korkuları.",
+    "Riff salon tarafından hemen tanınır."),
 
-  X('dark', 'art-nem', 'TEK ELLE BESTE · 1991', 'BOŞ TEL ARPEJİ', 'Şarkı · 1991', 'Nothing Else Matters',
-    ["Hetfield uzun bir turne sırasında otel odasında kız arkadaşıyla telefonda konuşurken yazdı. Sol eliyle telefonu tuttuğu için giriş melodisini sadece sağ eliyle boş tellere (E-B-G-E) vurarak buldu.",
-     "Başta fazla kişisel bulduğu için gruba dinletmek istemedi; Lars Ulrich kaydı duyunca albüme girmesi için ısrar etti."],
-    "Esin kaynağı: Turnede uzaktaki sevgiliyle yapılan telefon görüşmesi.",
-    "Sadece boş tellere vurularak çalınabilen en ünlü metal girişi.", "1991"),
+  X('dark', 'heart', 'Şarkı · 1991', 'Nothing Else Matters',
+    ["Hetfield uzun bir turda otel odasında, bir telefon konuşması sırasında yazdı. Bir elinde telefon olduğu için açılış riffi tek elle boş tellere vurularak çalınabilir.",
+     "Başta grup için değil, kendisi için yazmıştı; Lars Ulrich duyunca albüme girdi."],
+    "Esin: uzaktaki sevgili.",
+    "Metalin en bilinen baladlarından biri."),
 
   {
-    k: 'paper', title: 'Albüm Zaman Çizelgesi', sub: '11 Stüdyo Albümü · 1983–2023',
-    raw: `
-      <div class="col" style="max-width:86ch">
-        <div class="yr">Diskografi · Tıkla ve İncele</div>
-        <h2>11 stüdyo albümü</h2>
-        <div class="album-grid" id="album-grid"></div>
-        <div class="album-detail-bar" id="album-detail">Bir albüm kartına tıklayarak yapımcı ve sertifika bilgisini görüntüle.</div>
-      </div>`,
-    n: "1983 Kill 'Em All'dan 2023 72 Seasons'a 11 stüdyo albümü. Kartlara tıklayarak detayları gösterebilirsin."
+    k: 'paper',
+    raw: `<div class="col list"><div class="yr">11 stüdyo albümü</div><h2>Zaman çizelgesi</h2><p>1983 Kill 'Em All · 1984 Ride the Lightning</p><p>1986 Master of Puppets · 1988 ...And Justice for All</p><p>1991 Black Album · 1996–97 Load, ReLoad</p><p>2003 St. Anger · 2008 Death Magnetic</p><p>2016 Hardwired... · 2023 72 Seasons</p></div>`,
+    n: "Kısa özet. Black Album: Bob Rock yapımı, ABD'de 2x Elmas sertifikalı."
   },
-
-  X('dark', 'art-rebirth', '2000–2026 DÖNÜŞÜM', 'M72 WORLD TOUR', 'Kriz ve Yeniden Doğuş', 'Napster, Monster ve M72',
-    ["<b>2000 Napster Davası:</b> Müzik paylaşım platformuna açılan telif davası büyük tartışma yarattı; 2001'de Newsted ayrıldı ve Hetfield rehabilitasyona girdi.",
-     "<b>2004 Some Kind of Monster:</b> Grubun terapi sürecini gizlemeden anlatan belgesel yayımlandı; 2003'te Trujillo katıldı ve 2009'da Rock and Roll Hall of Fame'e seçildiler.",
-     "<b>2023–2026 72 Seasons & M72:</b> 360 derecelik orta sahne tasarımıyla stadyum turnesi ve yeni Grammy ödülleriyle 45. yılına ulaştı."],
-    "Neredeyse dağılan grup, 45 yıl sonra hâlâ stadyumları dolduruyor.",
-    "Krizden çıkış hikâyesi sunumun en güçlü mesajlarından biri.", "M72"),
-
   {
-    k: 'dark', c: 1, title: 'Setlist & Ses Önizleme', sub: 'Dinleme Listesi',
-    raw: `
-      <div class="sheet">
-        <div class="sheet-head">
-          <h2>SETLIST</h2>
-          <span class="sheet-sub">BİR PARÇAYA TIKLA · RIFF / MORS DİNLE</span>
-        </div>
-        <div id="setlist-box"></div>
-      </div>`,
-    n: "Dinleme listesi. Herhangi bir şarkıya tıkladığında tarayıcı üzerinden kısa gitar/mors ritmi çalar; tekrar tıklayınca durur."
+    k: 'dark',
+    raw: `<div class="col"><div class="yr">Kriz ve dönüş</div><h2>Napster ve Monster</h2><p>2000: Napster telif davası, hayranların önemli kısmı grubu eleştirdi.</p><p>2001–04: Newsted ayrıldı, Hetfield tedaviye girdi, süreç <b>Some Kind of Monster</b> belgeselinde anlatıldı. Trujillo 2003'te katıldı.</p><p>2009: Rock and Roll Hall of Fame. 2023: <b>72 Seasons</b> (2024 Grammy En İyi Metal Performansı).</p></div>`,
+    n: "Mesaj: neredeyse dağılan grup 45 yıl sonra hâlâ stadyum dolduruyor."
   },
-
   {
-    k: 'dark', c: 1, title: 'Teşekkürler', sub: 'Kapanış · Soru-Cevap',
-    raw: `
-      <div class="hero-box">
-        <div class="hero-kicker">SUNUM TAMAMLANDI</div>
-        <h1 class="logo" style="font-size:clamp(2.8rem,12vw,10.5rem)">Teşekkürler</h1>
-        <div class="hero-meta">
-          <span class="tape">Raşit &amp; Ata · Sorular?</span>
-        </div>
-      </div>`,
-    n: "Soru-cevap bölümü. Kadro değişimleri, 1981 kuruluş hikâyesi, şarkıların roman esinleri veya Black Album rekorları sorulabilir."
+    k: 'dark', c: 1,
+    raw: `<div class="sheet"><h2>Setlist</h2><ol><li>Enter Sandman</li><li>Master of Puppets</li><li>Fade to Black</li><li>One</li><li>For Whom the Bell Tolls</li><li>Nothing Else Matters</li></ol></div>`,
+    n: "Dinleme listesi. Bir şarkıyı canlı çalın ya da açın."
+  },
+  {
+    k: 'dark', c: 1,
+    raw: `<div><h1 class="logo" style="font-size:clamp(2.6rem,12vw,11rem)">Teşekkürler</h1><span class="tape">Sorular?</span></div>`,
+    n: "Soru-cevap. Hazırlık: kadro, yıllar, Napster, şarkı esinleri."
   }
 ];
 
-const deck = document.getElementById('deck');
-let idx = 0;
-let isAnimating = false;
+const d = document.getElementById('deck');
+let i = 0;
 
 S.forEach((s, k) => {
-  const sec = document.createElement('section');
-  sec.className = 'slide ' + s.k + (s.c ? ' c' : '') + (s.art ? ' has' : '') + (k % 2 ? ' r' : '');
-  sec.innerHTML = s.raw
+  const e = document.createElement('section');
+  e.className = 'slide ' + s.k + (s.c ? ' c' : '') + (s.art ? ' has' : '') + (k % 2 ? ' r' : '');
+  e.innerHTML = s.raw
     ? s.raw + (s.g ? `<div class="ghost">${s.g}</div>` : '')
-    : (s.art ? A(s.art, s.capL, s.capR) : '') +
-      `<div class="col"><div class="yr">${s.t}</div><h2>${s.h}</h2>${P(s.p)}${s.q ? `<blockquote>${s.q}</blockquote>` : ''}</div>` +
-      (s.g ? `<div class="ghost">${s.g}</div>` : '');
-  deck.appendChild(sec);
+    : (s.art ? A(s.art) : '') + `<div class="col"><div class="yr">${s.t}</div><h2>${s.h}</h2>${P(s.p)}${s.q ? `<blockquote>${s.q}</blockquote>` : ''}</div>${s.g ? `<div class="ghost">${s.g}</div>` : ''}`;
+  d.appendChild(e);
 });
 
-const slides = [...deck.children];
-const notesEl = document.getElementById('notes');
-const barEl = document.getElementById('bar');
-const cntEl = document.getElementById('cnt');
+const sl = [...d.children], nt = document.getElementById('notes');
 
-/* Render Interactive Discography */
-const albumGrid = document.getElementById('album-grid');
-const albumDetail = document.getElementById('album-detail');
-ALBUMS.forEach((al, i) => {
-  const card = document.createElement('div');
-  card.className = 'album-card' + (i === 4 ? ' sel' : '');
-  card.innerHTML = `<div class="album-yr">${al.yr}</div><div class="album-title">${al.title}</div><div class="album-meta">${al.cert}</div>`;
-  card.onclick = () => {
-    document.querySelectorAll('.album-card').forEach(c => c.classList.remove('sel'));
-    card.classList.add('sel');
-    albumDetail.innerHTML = `<b>${al.title} (${al.yr}):</b> ${al.note}`;
-  };
-  albumGrid.appendChild(card);
-});
-albumDetail.innerHTML = `<b>${ALBUMS[4].title} (${ALBUMS[4].yr}):</b> ${ALBUMS[4].note}`;
+function go(n, instant) {
+  const target = Math.max(0, Math.min(sl.length - 1, n));
+  if (target === i && !instant) return;
+  const prev = i;
+  const dir = target > prev ? 'next' : 'prev';
+  i = target;
 
-/* Web Audio API Riff & Morse Synth for Setlist */
-let audioCtx = null;
-let activePlayTimer = null;
-let activePlayIdx = -1;
+  sl.forEach(e => e.classList.remove('on', 'in-next', 'in-prev', 'out-next', 'out-prev'));
 
-function stopPreview() {
-  if (activePlayTimer) {
-    clearTimeout(activePlayTimer);
-    activePlayTimer = null;
-  }
-  activePlayIdx = -1;
-  document.querySelectorAll('.setlist-item').forEach(el => {
-    el.classList.remove('playing');
-    el.querySelector('.set-play').textContent = '▶ ÖNİZLE';
-  });
-}
-
-function playNote(freq, start, dur, type = 'sawtooth', gainVal = 0.09) {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  if (audioCtx.state === 'suspended') audioCtx.resume();
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  const filter = audioCtx.createBiquadFilter();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, start);
-  filter.type = 'lowpass';
-  filter.frequency.setValueAtTime(type === 'sawtooth' ? 1400 : 2400, start);
-  gain.gain.setValueAtTime(0.001, start);
-  gain.gain.exponentialRampToValueAtTime(gainVal, start + 0.02);
-  gain.gain.exponentialRampToValueAtTime(0.0008, start + dur);
-  osc.connect(filter);
-  filter.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start(start);
-  osc.stop(start + dur + 0.02);
-}
-
-function triggerRiff(type, rowIdx) {
-  if (activePlayIdx === rowIdx) {
-    stopPreview();
-    return;
-  }
-  stopPreview();
-  activePlayIdx = rowIdx;
-  const rows = document.querySelectorAll('.setlist-item');
-  rows[rowIdx].classList.add('playing');
-  rows[rowIdx].querySelector('.set-play').textContent = '■ DURDUR';
-
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  const t = audioCtx.currentTime + 0.04;
-
-  const patterns = {
-    sandman: [[82.41,0,.35],[164.81,.38,.25],[196,.65,.25],[116.54,.92,.25],[110,1.18,.45],[82.41,1.7,.35],[164.81,2.08,.25],[196,2.35,.25],[116.54,2.62,.25],[110,2.88,.5]],
-    puppets: [[82.41,0,.14],[82.41,.16,.14],[164.81,.32,.14],[82.41,.48,.14],[82.41,.64,.14],[155.56,.80,.14],[82.41,.96,.14],[82.41,1.12,.14],[146.83,1.28,.14],[138.59,1.44,.14],[130.81,1.60,.28]],
-    fade: [[110,0,.32],[164.81,.34,.32],[220,.68,.32],[164.81,1.02,.32],[123.47,1.36,.32],[164.81,1.70,.32],[220,2.04,.32],[164.81,2.38,.45]],
-    one: [[110,0,.11],[110,.16,.11],[110,.32,.11],[110,.55,.32],[110,.94,.32],[110,1.33,.32],[110,1.75,.11],[110,1.91,.11],[110,2.07,.11]],
-    bell: [[164.81,0,.6],[155.56,.62,.6],[146.83,1.24,.6],[138.59,1.86,.85]],
-    nem: [[82.41,0,.36],[123.47,.38,.36],[164.81,.76,.36],[246.94,1.14,.36],[329.63,1.52,.45],[246.94,1.98,.36],[164.81,2.36,.36],[123.47,2.74,.5]]
-  };
-
-  const seq = patterns[type] || patterns.sandman;
-  const wave = (type === 'nem' || type === 'fade') ? 'triangle' : 'sawtooth';
-  seq.forEach(([f, off, d]) => playNote(f, t + off, d, wave, 0.1));
-
-  const maxDur = Math.max(...seq.map(x => x[1] + x[2])) * 1000 + 150;
-  activePlayTimer = setTimeout(stopPreview, maxDur);
-}
-
-const setlistBox = document.getElementById('setlist-box');
-SETLIST.forEach((item, i) => {
-  const row = document.createElement('div');
-  row.className = 'setlist-item';
-  row.innerHTML = `
-    <div>
-      <span class="set-num">0${i + 1}</span>
-      <span class="set-name">${item.title}</span>
-      <div style="font-family:'JetBrains Mono',monospace;font-size:.74rem;color:#555;margin-left:34px">${item.year}</div>
-    </div>
-    <button type="button" class="set-play">▶ ÖNİZLE</button>
-  `;
-  row.onclick = () => triggerRiff(item.riff, i);
-  setlistBox.appendChild(row);
-});
-
-/* Build Slide Overview Grid */
-const gridModal = document.getElementById('grid-modal');
-const gridCards = document.getElementById('grid-cards');
-S.forEach((s, k) => {
-  const card = document.createElement('button');
-  card.type = 'button';
-  card.className = 'g-card';
-  card.innerHTML = `<div class="g-num">SLAYT ${String(k + 1).padStart(2, '0')}</div><div class="g-title">${s.h || s.title}</div><div class="g-sub">${s.t || s.sub || ''}</div>`;
-  card.onclick = () => {
-    gridModal.classList.remove('show');
-    go(k);
-  };
-  gridCards.appendChild(card);
-});
-
-function updateHUD() {
-  barEl.style.width = ((idx + 1) / slides.length * 100) + '%';
-  cntEl.textContent = `${idx + 1} / ${slides.length}`;
-  notesEl.innerHTML = `<div class="notes-tag">KONUŞMACI NOTU · SLAYT ${idx + 1}</div>${S[idx].n || ''}`;
-  [...gridCards.children].forEach((c, k) => c.classList.toggle('curr', k === idx));
-}
-
-function go(n, instant = false) {
-  const target = Math.max(0, Math.min(slides.length - 1, n));
-  if (target === idx && !instant) return;
-  stopPreview();
-
-  const prevIdx = idx;
-  const dir = target > prevIdx ? 'next' : 'prev';
-  idx = target;
-
-  slides.forEach((el, k) => {
-    el.classList.remove('on', 'anim-in-next', 'anim-in-prev', 'anim-out-next', 'anim-out-prev');
-  });
-
-  if (instant || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    slides[idx].classList.add('on');
+  if (instant) {
+    sl[i].classList.add('on');
   } else {
-    const outEl = slides[prevIdx];
-    const inEl = slides[idx];
-    outEl.classList.add(dir === 'next' ? 'anim-out-next' : 'anim-out-prev');
-    inEl.classList.add('on', dir === 'next' ? 'anim-in-next' : 'anim-in-prev');
-
+    const outEl = sl[prev];
+    const inEl = sl[i];
+    outEl.classList.add(dir === 'next' ? 'out-next' : 'out-prev');
+    inEl.classList.add('on', dir === 'next' ? 'in-next' : 'in-prev');
     setTimeout(() => {
-      outEl.classList.remove('anim-out-next', 'anim-out-prev');
-      inEl.classList.remove('anim-in-next', 'anim-in-prev');
-    }, 640);
+      outEl.classList.remove('out-next', 'out-prev');
+      inEl.classList.remove('in-next', 'in-prev');
+    }, 500);
   }
 
-  slides[idx].scrollTop = 0;
-  updateHUD();
+  sl[i].scrollTop = 0;
+  bar.style.width = ((i + 1) / sl.length * 100) + '%';
+  cnt.textContent = (i + 1) + '/' + sl.length;
+  nt.textContent = S[i].n || '';
 }
 
-pv.onclick = () => go(idx - 1);
-nx.onclick = () => go(idx + 1);
-nb.onclick = () => notesEl.classList.toggle('show');
-cntEl.onclick = () => gridModal.classList.add('show');
-document.getElementById('close-grid').onclick = () => gridModal.classList.remove('show');
-fs.onclick = () => document.fullscreenElement
-  ? document.exitFullscreen()
-  : document.documentElement.requestFullscreen().catch(() => {});
+pv.onclick = () => go(i - 1);
+nx.onclick = () => go(i + 1);
+nb.onclick = () => nt.classList.toggle('show');
 
 addEventListener('keydown', e => {
-  if (e.key === 'Escape') {
-    gridModal.classList.remove('show');
-    notesEl.classList.remove('show');
-    return;
-  }
-  if (gridModal.classList.contains('show')) return;
-  if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); go(idx + 1); }
-  else if (['ArrowLeft', 'PageUp'].includes(e.key)) go(idx - 1);
-  else if (e.key === 'n' || e.key === 'N') notesEl.classList.toggle('show');
-  else if (e.key === 'g' || e.key === 'G') gridModal.classList.toggle('show');
-  else if (e.key === 'f' || e.key === 'F') fs.click();
+  if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); go(i + 1); }
+  else if (['ArrowLeft', 'PageUp'].includes(e.key)) go(i - 1);
+  else if (e.key === 'n' || e.key === 'N') nt.classList.toggle('show');
+  else if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
 });
 
 let tx = 0, ty = 0;
-addEventListener('touchstart', e => {
-  tx = e.touches[0].clientX;
-  ty = e.touches[0].clientY;
-}, { passive: true });
+addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
 addEventListener('touchend', e => {
-  if (gridModal.classList.contains('show')) return;
-  const dx = e.changedTouches[0].clientX - tx;
-  const dy = e.changedTouches[0].clientY - ty;
-  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) go(idx + (dx < 0 ? 1 : -1));
+  const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(i + (dx < 0 ? 1 : -1));
 });
-
-/* Subtle Stage Ember Particles */
-const canvas = document.getElementById('embers');
-const ctx = canvas.getContext('2d');
-let W = 0, H = 0;
-function resizeCanvas() {
-  W = canvas.width = window.innerWidth;
-  H = canvas.height = window.innerHeight;
-}
-resizeCanvas();
-window.addEventListener('resize', resizeCanvas);
-
-const sparks = Array.from({ length: 28 }, () => ({
-  x: Math.random() * W,
-  y: Math.random() * H,
-  r: Math.random() * 1.8 + 0.6,
-  vy: -(Math.random() * 0.45 + 0.15),
-  vx: (Math.random() - 0.5) * 0.3,
-  a: Math.random() * 0.6 + 0.15
-}));
-
-function renderEmbers() {
-  ctx.clearRect(0, 0, W, H);
-  if (S[idx] && S[idx].k === 'dark') {
-    for (const s of sparks) {
-      s.x += s.vx;
-      s.y += s.vy;
-      if (s.y < -10) { s.y = H + 10; s.x = Math.random() * W; }
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(212, 25, 12, ${s.a})`;
-      ctx.fill();
-    }
-  }
-  requestAnimationFrame(renderEmbers);
-}
-renderEmbers();
 
 go(0, true);
 </script>
